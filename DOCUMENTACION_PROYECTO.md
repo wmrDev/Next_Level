@@ -4,7 +4,7 @@
 
 **Repositorio:** https://github.com/WaltherMoraRivera/Next_Level
 **Hosting:** GitHub Pages (rama `main`, carpeta raíz `/`)
-**Última actualización de este documento:** Primera guía de Ingeniería de Software — "Ciclos de vida de un Proyecto de Software" (Unidad 1, Módulo 2), basada en el material de cátedra del usuario (`TI2043-U1-M2.pdf`). Guía extensa (~88 min) con 4 bloques `teach`, cubriendo todo el módulo. Primera vez que una guía universitaria usa `universidad-manifest.js?v=2`.
+**Última actualización de este documento:** Guía 2 de Ingeniería de Software — examen de práctica de 40 preguntas (un solo bloque `quiz`), ver §6.7. `universidad-manifest.js` bumped a `?v=3`.
 
 > Ver también [`PROPUESTA_REDISENO.md`](PROPUESTA_REDISENO.md): auditoría, justificación pedagógica y roadmap que originó esta arquitectura.
 
@@ -48,7 +48,8 @@ guias-estudio/
 ├── universidad/                             # Portal separado — ver §2 bis
 │   ├── index.html                          # Landing propio (mismo Design System, manifest distinto)
 │   └── ingenieria-software/
-│       └── guia1-ciclos-de-vida/           # Unidad 1, Módulo 2 (1 de 3 guías del plan, ver §6.7)
+│       ├── guia1-ciclos-de-vida/           # Unidad 1, Módulo 2 (1 de 3 guías del plan, ver §6.7)
+│       └── guia2-examen-ciclos-de-vida/    # Examen de práctica, 40 preguntas (2 de 3)
 └── assets/                                 # Carpeta creada, actualmente vacía
 ```
 
@@ -346,7 +347,7 @@ A partir del material de cátedra del usuario (`TI2043-U1-M2.pdf`, Unidad 1 · M
 | # | Guía | Propósito | Formato |
 |---|------|-----------|---------|
 | 1 ✅ | Ciclos de vida de un Proyecto de Software | Contenido — primera exposición al módulo completo | Formato estándar del motor (hook, 4 bloques `teach` con vocabulario, `guided-practice`/`quiz` de 8 preguntas c/u, `match-pairs`, `dnd-sequence`, `open`, `challenge`, `reflect`, `report`), con panel de referencia 📖 — **construida** (`universidad/ingenieria-software/guia1-ciclos-de-vida/`). Verificada end-to-end: 97% (56/58 pts). ~88 min por la extensión real del módulo (43 páginas de cátedra). |
-| 2 | Examen de práctica (40 preguntas) | Simular condiciones de examen real | Un único bloque `quiz` de 40 preguntas, sin pistas ni retroalimentación intermedia — decisión del usuario, confirmada explícitamente, para que se sienta como una prueba real y no como un repaso guiado. |
+| 2 ✅ | Examen de práctica (40 preguntas) | Simular condiciones de examen real | Un único bloque `quiz` de 40 preguntas, sin pistas — **construida** (`universidad/ingenieria-software/guia2-examen-ciclos-de-vida/`). Nota técnica: el bloque `quiz` del motor siempre muestra si la respuesta fue correcta apenas se selecciona (no existe en el motor un modo de "caja negra" hasta el final); es la aproximación más fiel a un examen real que el motor soporta hoy, sin escalera de pistas. Verificada end-to-end: 100% (80/80 pts). El usuario detectó a simple vista, revisando una tabla de las 40 letras, dos rachas de 3 iguales seguidas (C-C-C en preguntas 2-4, D-D-D en 10-12) que el conteo total (10-10-10-10) no capturaba; se corrigieron intercambiando la posición de la alternativa correcta entre pares de preguntas no adyacentes, sin alterar el conteo total. Esto originó la convención de §8 sobre rachas consecutivas. |
 | 3 | Pauta del examen (40 preguntas) | Documento de respuestas y justificación, para revisar después de dar el examen real | Bloques `teach` de solo lectura (sin `vocab`) con las 40 preguntas, su respuesta correcta y una breve justificación cada una — **no es un quiz interactivo**, es un documento de consulta. Decisión del usuario, confirmada explícitamente, para distinguirlo del examen (que si repitiera las mismas 40 preguntas de forma interactiva sería redundante). Como no contiene bloques puntuables, el informe final de esta guía mostrará 0% — se acepta como una limitación cosmética menor, dado que el propósito de la guía es servir de referencia, no evaluar.
 
 ---
@@ -384,6 +385,7 @@ Ambos fixes viven en el motor común, por lo que aplican a las 4 guías existent
 - Los estados correcto/incorrecto/aviso/info usan siempre los mismos colores semánticos (`--success`/`--error`/`--warning`/`--info`), sin importar la materia.
 - Al modificar `shared/engine.css` o `engine.js` de forma visible, subir el número de versión en el query string (`?v=N`) de **todas** las guías existentes (ver §1) para evitar que el caché del navegador oculte el cambio.
 - **La alternativa correcta de cada pregunta de opción múltiple debe distribuirse de forma pareja entre A/B/C/D dentro de cada guía** (idealmente ~25% cada una, nunca una letra dominando). Antes de esta convención, guías completas llegaron a tener el 100% de sus respuestas correctas en la opción B — un patrón que un estudiante puede explotar sin leer el contenido. Al escribir una guía nueva, verificar la distribución con `grep -oE "c:[0-9]," data.js | sort | uniq -c` antes de darla por terminada.
+- **Además del conteo total, verificar que no haya rachas de 3 o más letras iguales seguidas en el orden de las preguntas** (ej. C-C-C o D-D-D), especialmente relevante en guías con muchas preguntas seguidas en un solo bloque `quiz` (como los exámenes de 40 preguntas, ver §6.7). Un conteo perfectamente parejo (10-10-10-10) igual puede esconder rachas detectables a simple vista si las preguntas se escriben en bloques temáticos. Verificar con un script que calcule la racha máxima consecutiva (ver ejemplo en el historial de la Guía 2 de Ingeniería de Software), no solo el conteo por letra.
 - Todo texto de feedback debe explicar *por qué*, citando la fuente — nunca un simple "✅/✘".
 - Las preguntas abiertas siempre incluyen una respuesta modelo revelable, nunca corrección automática rígida.
 - El vocabulario/glosario de una guía se refuerza **inmediatamente después** de la enseñanza (bloque `teach`), nunca al final.

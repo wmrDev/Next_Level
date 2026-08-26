@@ -20,5 +20,15 @@ const UNIVERSIDAD_MANIFEST = [
     unit: 'Unidad 1 (Módulo 2)',
     file: 'ingenieria-software/guia1-ciclos-de-vida/index.html',
     minutes: 88
+  },
+  {
+    id: 'isw-g2-examen-ciclos-de-vida',
+    subject: 'ingenieria-software',
+    title: 'Examen de práctica: Ciclos de vida (40 preguntas)',
+    genre: null,
+    track: 'unidad',
+    unit: 'Unidad 1 (Módulo 2) · Examen',
+    file: 'ingenieria-software/guia2-examen-ciclos-de-vida/index.html',
+    minutes: 63
   }
 ];
