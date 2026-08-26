@@ -210,7 +210,8 @@ const Engine = (function(){
     trackEnter(blockIndex);
     const b = DATA.blocks[blockIndex];
     const fn = RENDERERS[b.type];
-    hostEl.innerHTML = renderHeader() + (fn ? fn(b, blockIndex) : `<div class="card">Bloque desconocido: ${b.type}</div>`);
+    const body = fn ? fn(b, blockIndex) : `<div class="card">Bloque desconocido: ${b.type}</div>`;
+    hostEl.innerHTML = renderHeader() + `<div class="wrap">${body}</div>`;
     window.scrollTo({top:0, behavior:'smooth'});
     if(b.type==='report') animateReport();
   }

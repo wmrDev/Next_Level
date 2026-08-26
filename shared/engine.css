@@ -278,7 +278,8 @@ body{
 .rtext{
   background:var(--n-surface-2); border:1px solid var(--n-border);
   border-radius:var(--r-lg); padding:var(--sp-5) var(--sp-6);
-  font-size:16px; line-height:1.75; color:var(--n-text); margin:var(--sp-4) 0;
+  font-size:16px; line-height:1.75; color:var(--n-text);
+  margin:var(--sp-4) auto;
   max-width:65ch;
 }
 .rtext h3{font-family:var(--font-display);font-size:20px;color:var(--accent-text);margin-bottom:var(--sp-4);text-align:center;}

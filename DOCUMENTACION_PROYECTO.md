@@ -4,7 +4,7 @@
 
 **Repositorio:** https://github.com/WaltherMoraRivera/Next_Level
 **Hosting:** GitHub Pages (rama `main`, carpeta raíz `/`)
-**Última actualización de este documento:** Guía 3 de Ingeniería de Software — pauta del examen (40 preguntas), completando el plan de 3 guías de §6.7. `universidad-manifest.js` bumped a `?v=4`.
+**Última actualización de este documento:** Bug del motor corregido — el contenido de cada bloque quedaba pegado a la izquierda en pantallas anchas (ver §3.8), afectando a **todas** las guías del sitio. Motor bumped a `?v=9`.
 
 > Ver también [`PROPUESTA_REDISENO.md`](PROPUESTA_REDISENO.md): auditoría, justificación pedagógica y roadmap que originó esta arquitectura.
 
@@ -231,6 +231,15 @@ Pensado para guías de repaso pre-prueba con muchos ejercicios (ver §6.6), dond
 **Botones involucrados:** un botón `📖 Fórmulas` en el header (`renderHeader()`, junto a "Volver al Menú", solo visible si `DATA.reference` existe) que llama a `Engine._toggleReference()`; y un botón `← Volver a los ejercicios` dentro del propio panel, que llama a la misma función para cerrarlo.
 
 **Uso del contenido:** el `html` del panel usa una clase `.formula` (fondo `--n-surface-2`, fuente monoespaciada, `tabular-nums`) para las fórmulas, y `<h3>` para separar secciones temáticas. Ver `matematicas/repaso1-operatoria-algebraica/data.js` y `matematicas/repaso2-factorizacion-algebraica/data.js` como referencia de uso.
+
+### 3.8 Bug corregido: contenido pegado a la izquierda en pantallas anchas
+**Síntoma:** en monitores anchos, el contenido de cada bloque (card, texto de `teach`, etc.) aparecía pegado al borde izquierdo de la pantalla, dejando todo el lado derecho vacío — reportado por el usuario con una captura de pantalla de la guía de pauta de Ingeniería de Software, pero el bug afectaba a **todas las guías del sitio** por igual, ya que está en el motor compartido.
+
+**Causa raíz:** `shared/engine.css` ya definía una clase `.wrap{max-width:740px;margin:0 auto;...}` pensada exactamente para centrar el contenido de cada bloque, pero **nunca se aplicaba en el HTML** — `render()` en `engine.js` insertaba el `.card` de cada bloque directamente en `#app`, sin ningún contenedor centrador. Como `.card` no tiene su propio `max-width`, en pantallas angostas (como las usadas durante todo el desarrollo y pruebas de este proyecto) el problema era invisible; solo se manifestaba en monitores anchos. Adicionalmente, `.rtext` (el cuadro de texto de los bloques `teach`) tenía `max-width:65ch` sin `margin:auto`, agravando el desplazamiento hacia la izquierda dentro del texto de lectura.
+
+**Corrección:** en `render()` (engine.js), el contenido de cada bloque ahora se envuelve en `<div class="wrap">...</div>` antes de insertarse en `#app`; y `.rtext` ahora usa `margin:var(--sp-4) auto` en vez de `margin:var(--sp-4) 0`. El panel de referencia (§3.7) no se vio afectado, porque ya tenía su propio centrado independiente (`.ref-overlay-body{max-width:740px;margin:0 auto}`).
+
+**Lección para el futuro:** al diseñar una clase de utilidad (como `.wrap`) en `engine.css`, verificar de inmediato que quede efectivamente aplicada en `engine.js` — una clase definida pero nunca usada es un bug silencioso que puede pasar desapercibido durante mucho tiempo si las pruebas se hacen siempre en el mismo ancho de viewport. Motor bumped a `?v=9`.
 
 ---
 
