@@ -4,7 +4,7 @@
 
 **Repositorio:** https://github.com/WaltherMoraRivera/Next_Level
 **Hosting:** GitHub Pages (rama `main`, carpeta raíz `/`)
-**Última actualización de este documento:** Guía 2 de Ingeniería de Software — examen de práctica de 40 preguntas (un solo bloque `quiz`), ver §6.7. `universidad-manifest.js` bumped a `?v=3`.
+**Última actualización de este documento:** Guía 3 de Ingeniería de Software — pauta del examen (40 preguntas), completando el plan de 3 guías de §6.7. `universidad-manifest.js` bumped a `?v=4`.
 
 > Ver también [`PROPUESTA_REDISENO.md`](PROPUESTA_REDISENO.md): auditoría, justificación pedagógica y roadmap que originó esta arquitectura.
 
@@ -49,7 +49,8 @@ guias-estudio/
 │   ├── index.html                          # Landing propio (mismo Design System, manifest distinto)
 │   └── ingenieria-software/
 │       ├── guia1-ciclos-de-vida/           # Unidad 1, Módulo 2 (1 de 3 guías del plan, ver §6.7)
-│       └── guia2-examen-ciclos-de-vida/    # Examen de práctica, 40 preguntas (2 de 3)
+│       ├── guia2-examen-ciclos-de-vida/    # Examen de práctica, 40 preguntas (2 de 3)
+│       └── guia3-pauta-ciclos-de-vida/     # Pauta de respuestas, 40 preguntas (3 de 3) — completa el plan
 └── assets/                                 # Carpeta creada, actualmente vacía
 ```
 
@@ -348,7 +349,7 @@ A partir del material de cátedra del usuario (`TI2043-U1-M2.pdf`, Unidad 1 · M
 |---|------|-----------|---------|
 | 1 ✅ | Ciclos de vida de un Proyecto de Software | Contenido — primera exposición al módulo completo | Formato estándar del motor (hook, 4 bloques `teach` con vocabulario, `guided-practice`/`quiz` de 8 preguntas c/u, `match-pairs`, `dnd-sequence`, `open`, `challenge`, `reflect`, `report`), con panel de referencia 📖 — **construida** (`universidad/ingenieria-software/guia1-ciclos-de-vida/`). Verificada end-to-end: 97% (56/58 pts). ~88 min por la extensión real del módulo (43 páginas de cátedra). |
 | 2 ✅ | Examen de práctica (40 preguntas) | Simular condiciones de examen real | Un único bloque `quiz` de 40 preguntas, sin pistas — **construida** (`universidad/ingenieria-software/guia2-examen-ciclos-de-vida/`). Nota técnica: el bloque `quiz` del motor siempre muestra si la respuesta fue correcta apenas se selecciona (no existe en el motor un modo de "caja negra" hasta el final); es la aproximación más fiel a un examen real que el motor soporta hoy, sin escalera de pistas. Verificada end-to-end: 100% (80/80 pts). El usuario detectó a simple vista, revisando una tabla de las 40 letras, dos rachas de 3 iguales seguidas (C-C-C en preguntas 2-4, D-D-D en 10-12) que el conteo total (10-10-10-10) no capturaba; se corrigieron intercambiando la posición de la alternativa correcta entre pares de preguntas no adyacentes, sin alterar el conteo total. Esto originó la convención de §8 sobre rachas consecutivas. |
-| 3 | Pauta del examen (40 preguntas) | Documento de respuestas y justificación, para revisar después de dar el examen real | Bloques `teach` de solo lectura (sin `vocab`) con las 40 preguntas, su respuesta correcta y una breve justificación cada una — **no es un quiz interactivo**, es un documento de consulta. Decisión del usuario, confirmada explícitamente, para distinguirlo del examen (que si repitiera las mismas 40 preguntas de forma interactiva sería redundante). Como no contiene bloques puntuables, el informe final de esta guía mostrará 0% — se acepta como una limitación cosmética menor, dado que el propósito de la guía es servir de referencia, no evaluar.
+| 3 ✅ | Pauta del examen (40 preguntas) | Documento de respuestas y justificación, para revisar después de dar el examen real | 4 bloques `teach` de solo lectura (sin `vocab`, 10 preguntas cada uno), generados programáticamente a partir de las preguntas y justificaciones ya escritas en la Guía 2 (mismo texto exacto de `fb_no`, para evitar transcripción manual y discrepancias) — **construida** (`universidad/ingenieria-software/guia3-pauta-ciclos-de-vida/`). No es un quiz interactivo: es un documento de consulta. Como no contiene bloques puntuables, el informe final muestra 0%/0 pts y el mensaje genérico de nivel más bajo ("💪 Sigue adelante") — confirmado en la verificación en navegador como la única limitación cosmética esperada; el resto de la guía (navegación, cronómetro, botones finales) funciona con normalidad. Completa el plan de 3 guías para esta prueba.
 
 ---
 

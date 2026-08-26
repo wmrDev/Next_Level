@@ -30,5 +30,15 @@ const UNIVERSIDAD_MANIFEST = [
     unit: 'Unidad 1 (Módulo 2) · Examen',
     file: 'ingenieria-software/guia2-examen-ciclos-de-vida/index.html',
     minutes: 63
+  },
+  {
+    id: 'isw-g3-pauta-ciclos-de-vida',
+    subject: 'ingenieria-software',
+    title: 'Pauta del examen: Ciclos de vida (40 preguntas)',
+    genre: null,
+    track: 'unidad',
+    unit: 'Unidad 1 (Módulo 2) · Pauta',
+    file: 'ingenieria-software/guia3-pauta-ciclos-de-vida/index.html',
+    minutes: 53
   }
 ];
