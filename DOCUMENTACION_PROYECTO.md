@@ -4,7 +4,7 @@
 
 **Repositorio:** https://github.com/WaltherMoraRivera/Next_Level
 **Hosting:** GitHub Pages (rama `main`, carpeta raíz `/`)
-**Última actualización de este documento:** Nuevo portal separado `universidad/` con su propio landing y manifest, para guías universitarias del usuario (distintas de las guías escolares de sus hermanos) — ver §2 bis. Primer ramo: Ingeniería de Software (sin guías aún). Motor bumped a `?v=8` (nuevo acento `ingenieria-software`).
+**Última actualización de este documento:** Primera guía de Ingeniería de Software — "Ciclos de vida de un Proyecto de Software" (Unidad 1, Módulo 2), basada en el material de cátedra del usuario (`TI2043-U1-M2.pdf`). Guía extensa (~88 min) con 4 bloques `teach`, cubriendo todo el módulo. Primera vez que una guía universitaria usa `universidad-manifest.js?v=2`.
 
 > Ver también [`PROPUESTA_REDISENO.md`](PROPUESTA_REDISENO.md): auditoría, justificación pedagógica y roadmap que originó esta arquitectura.
 
@@ -47,7 +47,8 @@ guias-estudio/
 │   └── repaso2-factorizacion-algebraica/   # Repaso Unidad 2/OA6, 60 min (ver §6.6)
 ├── universidad/                             # Portal separado — ver §2 bis
 │   ├── index.html                          # Landing propio (mismo Design System, manifest distinto)
-│   └── ingenieria-software/                # Primer ramo — sin guías aún
+│   └── ingenieria-software/
+│       └── guia1-ciclos-de-vida/           # Unidad 1, Módulo 2 (1 de 3 guías del plan, ver §6.7)
 └── assets/                                 # Carpeta creada, actualmente vacía
 ```
 
@@ -335,6 +336,18 @@ A pedido del usuario, se han construido guías **de repaso intensivo** para prue
 | # | Guía | Contenido | Mecánica |
 |---|------|-----------|----------|
 | 1 ✅ | Teoría celular y la célula eucarionte | 4 postulados, 4 científicos y su aporte, 4 estructuras básicas de la célula eucarionte | `guided-practice`/`quiz` de 6 preguntas c/u + `match-pairs` (científico ↔ aporte) — **construida** (`ciencias/repaso1-teoria-celular/`). Verificada end-to-end: 94% (32/34 pts). |
+
+---
+
+## 6.7 Ingeniería de Software (Universidad) — plan de 3 guías para la primera prueba
+
+A partir del material de cátedra del usuario (`TI2043-U1-M2.pdf`, Unidad 1 · Módulo 2 · "Ciclos de vida de un Proyecto de Software"), se aprobó un plan de 3 guías con propósitos distintos, todas viviendo en `universidad/ingenieria-software/` (ver §2 bis):
+
+| # | Guía | Propósito | Formato |
+|---|------|-----------|---------|
+| 1 ✅ | Ciclos de vida de un Proyecto de Software | Contenido — primera exposición al módulo completo | Formato estándar del motor (hook, 4 bloques `teach` con vocabulario, `guided-practice`/`quiz` de 8 preguntas c/u, `match-pairs`, `dnd-sequence`, `open`, `challenge`, `reflect`, `report`), con panel de referencia 📖 — **construida** (`universidad/ingenieria-software/guia1-ciclos-de-vida/`). Verificada end-to-end: 97% (56/58 pts). ~88 min por la extensión real del módulo (43 páginas de cátedra). |
+| 2 | Examen de práctica (40 preguntas) | Simular condiciones de examen real | Un único bloque `quiz` de 40 preguntas, sin pistas ni retroalimentación intermedia — decisión del usuario, confirmada explícitamente, para que se sienta como una prueba real y no como un repaso guiado. |
+| 3 | Pauta del examen (40 preguntas) | Documento de respuestas y justificación, para revisar después de dar el examen real | Bloques `teach` de solo lectura (sin `vocab`) con las 40 preguntas, su respuesta correcta y una breve justificación cada una — **no es un quiz interactivo**, es un documento de consulta. Decisión del usuario, confirmada explícitamente, para distinguirlo del examen (que si repitiera las mismas 40 preguntas de forma interactiva sería redundante). Como no contiene bloques puntuables, el informe final de esta guía mostrará 0% — se acepta como una limitación cosmética menor, dado que el propósito de la guía es servir de referencia, no evaluar.
 
 ---
 

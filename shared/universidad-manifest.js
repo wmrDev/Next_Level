@@ -11,16 +11,14 @@
    ══════════════════════════════════════════════════════════ */
 
 const UNIVERSIDAD_MANIFEST = [
-  // Aún no hay guías construidas para Ingeniería de Software.
-  // Ejemplo de entrada futura:
-  // {
-  //   id: 'isw-g1-nombre-de-la-guia',
-  //   subject: 'ingenieria-software',
-  //   title: 'Nombre de la guía',
-  //   genre: null,
-  //   track: 'unidad',
-  //   unit: 'Unidad 1',
-  //   file: 'ingenieria-software/guia1-nombre/index.html',
-  //   minutes: 45
-  // }
+  {
+    id: 'isw-g1-ciclos-de-vida-software',
+    subject: 'ingenieria-software',
+    title: 'Ciclos de vida de un Proyecto de Software',
+    genre: null,
+    track: 'unidad',
+    unit: 'Unidad 1 (Módulo 2)',
+    file: 'ingenieria-software/guia1-ciclos-de-vida/index.html',
+    minutes: 88
+  }
 ];
