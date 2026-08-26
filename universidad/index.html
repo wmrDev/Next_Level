@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universidad · Panel Principal</title>
+<style>
+:root {
+  /* ── Escala neutra (idéntica a shared/engine.css — misma plataforma, mismo sistema) ── */
+  --bg:            #0E1013;
+  --bg-soft:       #16181D;
+  --surface:       #16181D;
+  --surface-hover: #22252D;
+  --ink:           #EDEEF1;
+  --ink-mid:       #AEB2BC;
+  --ink-muted:     #787E8A;
+  --border:        #2A2E37;
+  --border-soft:   #2A2E37;
+  --focus-ring:    #3AA3E0;
+  --radius-lg:     18px;
+  --radius-md:     11px;
+  --radius-sm:     8px;
+
+  /* ── Paleta por ramo (idéntica a shared/engine.css) ── */
+  --subject-isw: #6366F1; /* Ingeniería de Software — índigo */
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  background:
+    radial-gradient(circle at 15% 0%, rgba(99,102,241,.08), transparent 45%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.6; min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+:focus-visible{
+  outline:2.5px solid var(--focus-ring);
+  outline-offset:2px;
+  border-radius:6px;
+}
+
+/* ── Barra superior ── */
+.topbar{max-width:1080px;margin:0 auto;padding:20px 24px 0;}
+.back-link{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12.5px;font-weight:700;color:var(--ink-mid);
+  background:var(--surface); border:1px solid var(--border);
+  padding:7px 14px;border-radius:999px;text-decoration:none;
+  transition:border-color .2s ease, color .2s ease;
+}
+.back-link:hover{border-color:var(--ink-mid);color:var(--ink);}
+
+/* ── Hero ── */
+.hero{
+  max-width:1080px;margin:0 auto;
+  padding:clamp(28px,6vw,44px) 24px 34px;
+  text-align:center;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
+  color:var(--ink-mid); background:var(--surface);
+  border:1px solid var(--border);
+  padding:7px 16px;border-radius:20px;margin-bottom:22px;
+}
+.hero h1{
+  font-size:clamp(28px,5vw,44px); font-weight:800;
+  letter-spacing:-0.02em;
+  line-height:1.15; text-wrap:balance; margin-bottom:16px;
+}
+.hero h1 .accent{
+  background:linear-gradient(90deg,#6366F1,#A5A8F5 60%,#6366F1);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero p{
+  font-size:16px;color:var(--ink-mid);
+  max-width:52ch;margin:0 auto;line-height:1.7;
+}
+
+/* ── Container ── */
+.container{max-width:1080px;margin:0 auto;padding:8px 24px 76px;}
+
+/* ── Category grid ── */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:18px;
+  margin-top:12px;
+}
+
+/* ── Card ── */
+.cat-card{
+  --cat-color: var(--ink-mid);
+  --cat-tint:  rgba(255,255,255,.06);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:24px 24px 20px;
+  position:relative;
+  overflow:hidden;
+  opacity:0; transform:translateY(10px);
+  animation:cardIn .5s ease forwards;
+  animation-delay:var(--delay,0ms);
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease;
+}
+@keyframes cardIn{to{opacity:1;transform:none;}}
+
+.cat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--cat-color);
+  opacity:.9;
+}
+.cat-card:hover{
+  transform:translateY(-4px) scale(1.012);
+  border-color:color-mix(in srgb, var(--cat-color) 45%, var(--border));
+  box-shadow:0 16px 36px -12px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset;
+  background:var(--surface-hover);
+}
+.cat-card:focus-within{
+  border-color:var(--cat-color);
+}
+
+.cat-top{display:flex;align-items:center;gap:13px;margin-bottom:16px;}
+.cat-icon{
+  width:44px;height:44px;border-radius:var(--radius-md);
+  background:color-mix(in srgb, var(--cat-color) 16%, transparent);
+  color:var(--cat-color);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  transition:transform .25s ease;
+}
+.cat-card:hover .cat-icon{transform:scale(1.06);}
+.cat-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+.cat-name{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-0.01em;}
+
+.cat-count{
+  display:inline-flex;align-items:center;
+  height:24px;
+  font-size:11.5px;font-weight:700;color:var(--cat-color);
+  background:color-mix(in srgb, var(--cat-color) 15%, transparent);
+  padding:0 12px;border-radius:999px;
+  margin-bottom:16px;
+  white-space:nowrap;
+  transition:background-color .25s ease;
+}
+
+.guide-list{display:flex;flex-direction:column;gap:8px;}
+.guide-link{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg-soft);border:1px solid var(--border-soft);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  min-height:44px;
+  text-decoration:none;color:var(--ink);
+  font-size:13.5px;font-weight:600;line-height:1.4;
+  transition:border-color .2s ease, background-color .2s ease, transform .2s ease;
+}
+.guide-link:hover,
+.guide-link:focus-visible{
+  border-color:color-mix(in srgb, var(--cat-color) 55%, var(--border-soft));
+  background:color-mix(in srgb, var(--cat-color) 10%, var(--bg-soft));
+  transform:translateX(2px);
+}
+.guide-link .g-arrow{
+  margin-left:auto;color:var(--ink-muted);flex-shrink:0;
+  display:flex;
+  transition:transform .2s ease, color .2s ease;
+}
+.guide-link .g-arrow svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.guide-link:hover .g-arrow,
+.guide-link:focus-visible .g-arrow{color:var(--cat-color);transform:translateX(2px);}
+
+.empty-cat{
+  font-size:13px;color:var(--ink-muted);
+  min-height:44px;
+  display:flex;align-items:center;justify-content:center;
+  padding:12px;text-align:center;
+  background:var(--bg-soft);border-radius:var(--radius-sm);border:1px dashed var(--border);
+}
+
+.guide-main{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.guide-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.guide-meta{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ink-muted);}
+.guide-progress{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10.5px;font-weight:800;color:var(--cat-color);
+  background:color-mix(in srgb, var(--cat-color) 18%, transparent);
+  padding:1px 8px;border-radius:999px;
+}
+
+/* ── Gamificación ligera (resumen global, ver Parte 11) ── */
+.stats-row{
+  display:flex;flex-wrap:wrap;gap:9px;justify-content:center;
+  margin-top:18px;
+}
+.stat-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:6px 14px;
+  font-size:12px;font-weight:700;color:var(--ink-mid);
+}
+.stat-chip.earned{border-color:var(--focus-ring);color:var(--ink);}
+
+/* ── Footer ── */
+.site-footer{
+  text-align:center;padding:32px 24px 44px;
+  font-size:12.5px;color:var(--ink-muted);
+  border-top:1px solid var(--border-soft);margin-top:8px;
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce){
+  .cat-card{animation:none;opacity:1;transform:none;}
+  .cat-card,.cat-icon,.guide-link,.g-arrow{transition:none;}
+}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .hero{padding:24px 18px 22px;}
+  .hero-eyebrow{font-size:11px;padding:6px 13px;}
+  .container{padding:4px 16px 56px;}
+  .grid{grid-template-columns:1fr;gap:14px;}
+  .cat-card{padding:20px 18px 18px;}
+  .cat-icon{width:40px;height:40px;}
+  .cat-icon svg{width:20px;height:20px;}
+  .cat-name{font-size:17px;}
+  .guide-link{padding:12px 13px;font-size:13px;}
+}
+@media(max-width:340px){
+  .hero h1{font-size:24px;}
+  .cat-card{padding:18px 15px 16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back-link" href="../index.html">← Volver a Colegio</a>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">🎓 Guías de estudio universitarias</div>
+  <h1>Portal <span class="accent">Universidad</span></h1>
+  <p>Selecciona un ramo para ver las guías interactivas disponibles. Mismo formato que las guías escolares: quiz, vocabulario y actividades dinámicas.</p>
+  <div class="stats-row" id="statsRow"></div>
+</div>
+
+<div class="container">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="site-footer">
+  Material educativo de uso personal · Actualizado periódicamente
+</div>
+
+<script src="../shared/universidad-manifest.js?v=1"></script>
+<script>
+/* Landing data-driven — mismo patrón que el index.html raíz (ver
+   PROPUESTA_REDISENO.md Parte 4 y DOCUMENTACION_PROYECTO.md §2 bis).
+   Agregar un ramo nuevo = agregar su ícono/color aquí (array COURSES)
+   + agregar sus guías en shared/universidad-manifest.js. */
+
+const COURSES = [
+  { key:'ingenieria-software', name:'Ingeniería de Software', color:'var(--subject-isw)',
+    icon:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>' }
+];
+
+const ARROW_SVG = '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+
+function getProgress(id){
+  try{
+    const raw = localStorage.getItem('progreso_'+id);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+
+function guideLink(g){
+  const prog = getProgress(g.id);
+  const title = g.genre ? `${g.title} (${g.genre})` : g.title;
+  const trackLabel = g.track==='unidad' ? (g.unit||'Unidad oficial') : 'Refuerzo';
+  return `
+  <a class="guide-link" href="${g.file}">
+    <div class="guide-main">
+      <span class="guide-title">${title}</span>
+      <span class="guide-meta">${trackLabel} · ~${g.minutes||45} min${prog?` · <span class="guide-progress">✓ ${prog.pct}%</span>`:''}</span>
+    </div>
+    <span class="g-arrow" aria-hidden="true">${ARROW_SVG}</span>
+  </a>`;
+}
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = COURSES.map((s,i)=>{
+    const guides = UNIVERSIDAD_MANIFEST.filter(g=>g.subject===s.key);
+    const count = guides.length;
+    const countLabel = count>0 ? `${count} guía${count>1?'s':''} disponible${count>1?'s':''}` : 'Próximamente';
+    const body = count>0
+      ? `<div class="guide-list">${guides.map(guideLink).join('')}</div>`
+      : `<div class="guide-list"><div class="empty-cat">Aún no hay guías en este ramo</div></div>`;
+    return `
+    <div class="cat-card" style="--cat-color:${s.color};--delay:${i*60}ms;">
+      <div class="cat-top">
+        <div class="cat-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${s.icon}</svg></div>
+        <div class="cat-name">${s.name}</div>
+      </div>
+      <div class="cat-count">${countLabel}</div>
+      ${body}
+    </div>`;
+  }).join('');
+}
+
+function renderStats(){
+  let totalCompleted = 0, bestPct = 0;
+  UNIVERSIDAD_MANIFEST.forEach(g=>{
+    const p = getProgress(g.id);
+    if(p && p.completado){ totalCompleted++; if(p.pct>bestPct) bestPct=p.pct; }
+  });
+  const el = document.getElementById('statsRow');
+  if(totalCompleted===0){ el.innerHTML=''; return; }
+  el.innerHTML = `
+    <span class="stat-chip earned">🔥 ${totalCompleted} guía${totalCompleted===1?'':'s'} completada${totalCompleted===1?'':'s'}</span>
+    <span class="stat-chip ${totalCompleted>=3?'earned':''}">📚 Constancia (3 guías)</span>
+    <span class="stat-chip ${bestPct>=85?'earned':''}">🏆 Dominio alto (≥85%)</span>
+  `;
+}
+
+renderGrid();
+renderStats();
+</script>
+
+</body>
+</html>

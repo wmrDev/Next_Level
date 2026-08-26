@@ -4,7 +4,7 @@
 
 **Repositorio:** https://github.com/WaltherMoraRivera/Next_Level
 **Hosting:** GitHub Pages (rama `main`, carpeta raíz `/`)
-**Última actualización de este documento:** Nueva guía especial de repaso de Ciencias (teoría celular, ver §6.6) usando el panel de referencia (§3.7). `guides-manifest.js` bumped a `?v=4`.
+**Última actualización de este documento:** Nuevo portal separado `universidad/` con su propio landing y manifest, para guías universitarias del usuario (distintas de las guías escolares de sus hermanos) — ver §2 bis. Primer ramo: Ingeniería de Software (sin guías aún). Motor bumped a `?v=8` (nuevo acento `ingenieria-software`).
 
 > Ver también [`PROPUESTA_REDISENO.md`](PROPUESTA_REDISENO.md): auditoría, justificación pedagógica y roadmap que originó esta arquitectura.
 
@@ -45,6 +45,9 @@ guias-estudio/
 │   ├── guia4-componiendo-transformaciones/ # Unidad 3, OA14 (4 de 7) — completa la Unidad 3
 │   ├── repaso1-operatoria-algebraica/      # Repaso Unidad 2/OA6, 60 min (ver §6.6)
 │   └── repaso2-factorizacion-algebraica/   # Repaso Unidad 2/OA6, 60 min (ver §6.6)
+├── universidad/                             # Portal separado — ver §2 bis
+│   ├── index.html                          # Landing propio (mismo Design System, manifest distinto)
+│   └── ingenieria-software/                # Primer ramo — sin guías aún
 └── assets/                                 # Carpeta creada, actualmente vacía
 ```
 
@@ -113,6 +116,22 @@ El landing ya **no tiene las tarjetas hardcodeadas**. `index.html` carga `shared
 El landing lee `localStorage` (claves `progreso_<id>`, escritas por el motor al completar una guía — ver §3.5) para:
 - Mostrar un chip `✓ NN%` junto a cada guía ya completada.
 - Mostrar una fila de insignias globales (`renderStats()`): racha de guías completadas (`🔥`), constancia (`📚`, ≥3 guías) y dominio alto (`🏆`, alguna guía ≥85%). Solo aparece si hay al menos una guía completada.
+
+---
+
+## 2 bis. Portal Universidad (`universidad/index.html`) — segundo landing, separado
+
+A pedido del usuario, las guías de sus cursos universitarios se mantienen **completamente separadas** de las guías escolares de sus hermanos, en un segundo landing independiente:
+
+- **`universidad/index.html`** — landing propio, casi idéntico en estructura y CSS a `index.html` de la raíz (mismo Design System: mismos tokens neutros, mismo patrón de tarjetas/lista de guías), pero:
+  - Lee `shared/universidad-manifest.js` (array `UNIVERSIDAD_MANIFEST`) en vez de `shared/guides-manifest.js`. Mismo esquema de entrada `{id, subject, title, genre, track, unit, file, minutes}`, pero con rutas `file` relativas a `universidad/index.html`, no a la raíz del sitio.
+  - Renderiza un array `COURSES` (en vez de `SUBJECTS`) — cada "ramo" universitario es una tarjeta, igual que cada "materia" escolar en el landing principal. Agregar un ramo nuevo = agregar su ícono/color en `COURSES` (dentro de `universidad/index.html`) + agregar sus guías al manifest.
+  - Hero, textos y color de acento propios (índigo `#6366F1`, variable `--subject-isw`) para distinguirlo visualmente del landing escolar.
+- **Navegación entre portales:** un enlace `🎓 Universidad →` en la esquina superior derecha del landing raíz lleva a `universidad/index.html`; un enlace `← Volver a Colegio` en la esquina superior izquierda de ese landing regresa a la raíz (`../index.html`).
+- **Convención de carpetas:** las guías universitarias siguen viviendo 2 niveles bajo su propio landing local — `universidad/<ramo>/<guia>/index.html` (3 niveles desde la raíz del repo). Esto es compatible sin cambios con el motor: `MENU_URL='../../index.html'`, hardcodeado en `shared/engine.js` (ver §3, "Volver al Menú"), sube 2 niveles desde la carpeta de la guía y por lo tanto resuelve automáticamente a `universidad/index.html` — el botón "Volver al Menú" de una guía universitaria regresa correctamente al portal de Universidad, no al de Colegio, sin necesidad de tocar el motor.
+- **Acento de materia:** nuevo bloque `[data-subject="ingenieria-software"]` en `shared/engine.css` (índigo), siguiendo el mismo patrón que los 5 acentos escolares (ver §3.6).
+- **Primer ramo:** Ingeniería de Software (`universidad/ingenieria-software/`), sin guías construidas todavía — el manifest está vacío con un ejemplo comentado de cómo agregar la primera.
+- **Progreso y gamificación:** funcionan igual que en el landing escolar, pero de forma independiente — `renderStats()` en `universidad/index.html` solo cuenta guías de `UNIVERSIDAD_MANIFEST`, por lo que la racha/constancia universitaria no se mezcla con la del colegio (aunque técnicamente comparten el mismo `localStorage` del navegador, ya que las claves `progreso_<id>` usan el `id` de cada guía, que es único por diseño).
 
 ---
 

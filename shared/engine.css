@@ -115,6 +115,13 @@
 @media (prefers-color-scheme: light){ [data-subject="ingles"]{ --accent-soft:#FCE7F3; --accent-border:#F8C6E1; --accent-text:#DB2777; } }
 :root[data-theme="light"][data-subject="ingles"]{ --accent-soft:#FCE7F3; --accent-border:#F8C6E1; --accent-text:#DB2777; }
 
+/* ── Universidad (portal separado, ver universidad/index.html) ── */
+[data-subject="ingenieria-software"] {
+  --accent:#6366F1; --accent-hover:#4F46E5; --accent-soft:#211F3D; --accent-border:#332F5C; --accent-text:#A5A8F5;
+}
+@media (prefers-color-scheme: light){ [data-subject="ingenieria-software"]{ --accent-soft:#E0E1FB; --accent-border:#C7C9F5; --accent-text:#4F46E5; } }
+:root[data-theme="light"][data-subject="ingenieria-software"]{ --accent-soft:#E0E1FB; --accent-border:#C7C9F5; --accent-text:#4F46E5; }
+
 [data-subject="historia"] {
   --accent:#F59E0B; --accent-hover:#D97706; --accent-soft:#332405; --accent-border:#4D3A10; --accent-text:#F7C878;
 }
