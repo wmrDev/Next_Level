@@ -181,8 +181,12 @@ const Engine = (function(){
     <div class="g-header">
       <div class="g-badge">${DATA.subjectIcon||'📘'} ${(DATA.subjectLabel||DATA.subject).toUpperCase()}</div>
       <div class="g-dots">${dots}</div>
+      ${DATA.catalogMenu ? `
+      <button class="g-ref-btn" onclick="Engine.go(${DATA.catalogMenu.blockIndex})" title="${DATA.catalogMenu.label}">
+        <span class="g-ref-full">📑 ${DATA.catalogMenu.label}</span><span class="g-ref-short">📑</span>
+      </button>` : `
       <div class="g-pname">${phaseLabel(b.type)}</div>
-      <div class="g-time">~${totalMinutes()} min</div>
+      <div class="g-time">~${totalMinutes()} min</div>`}
       ${DATA.reference?`<button class="g-ref-btn" onclick="Engine._toggleReference()" title="Ver fórmulas de referencia">
         <span class="g-ref-full">📖 Fórmulas</span><span class="g-ref-short">📖</span>
       </button>`:''}

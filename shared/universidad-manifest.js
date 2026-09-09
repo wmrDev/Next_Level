@@ -49,6 +49,6 @@ const UNIVERSIDAD_MANIFEST = [
     track: 'unidad',
     unit: 'Unidad 2 (Módulo 1)',
     file: 'ingenieria-software/guia4-patrones-diseno/index.html',
-    minutes: 130
+    minutes: 142
   }
 ];

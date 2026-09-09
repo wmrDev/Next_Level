@@ -316,18 +316,7 @@ body{
   border:1px solid var(--accent-border); border-radius:var(--r-full);
   padding:3px 10px; margin-bottom:8px;
 }
-.rtext .topic-block{
-  border-top:1px solid var(--n-border); padding-top:var(--sp-5); margin-top:var(--sp-6);
-  scroll-margin-top:76px;
-}
-.rtext .topic-block:first-of-type{border-top:none; margin-top:0; padding-top:0;}
-.rtext .back-to-menu{
-  display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700;
-  color:var(--n-text-3); text-decoration:none; margin-top:var(--sp-3); cursor:pointer;
-  background:none; border:none; font-family:inherit; padding:0;
-}
-.rtext .back-to-menu:hover{color:var(--accent-text);}
-.topic-menu-group{margin-bottom:var(--sp-5); scroll-margin-top:76px;}
+.topic-menu-group{margin-bottom:var(--sp-5);}
 .topic-menu-group:last-child{margin-bottom:0;}
 .topic-menu-group h4{margin-top:0;}
 .topic-menu-grid{display:flex; flex-wrap:wrap; gap:8px;}
@@ -338,6 +327,12 @@ body{
   padding:7px 14px; cursor:pointer; transition:all .15s;
 }
 .topic-pill:hover{background:var(--accent-soft); border-color:var(--accent-border); color:var(--accent-text);}
+.rtext ul.quick-guide{list-style:none;}
+.rtext ul.quick-guide li{
+  padding-left:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:8px;
+}
+.rtext ul.quick-guide li::before{content:none;}
+.rtext ul.quick-guide .topic-pill{flex-shrink:0;}
 
 /* ── Quiz ── */
 .qz-head{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-5);}
