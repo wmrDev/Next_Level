@@ -40,5 +40,15 @@ const UNIVERSIDAD_MANIFEST = [
     unit: 'Unidad 1 (Módulo 2) · Pauta',
     file: 'ingenieria-software/guia3-pauta-ciclos-de-vida/index.html',
     minutes: 53
+  },
+  {
+    id: 'isw-g4-patrones-diseno',
+    subject: 'ingenieria-software',
+    title: 'Los 23 patrones de diseño (GoF)',
+    genre: null,
+    track: 'unidad',
+    unit: 'Unidad 2 (Módulo 1)',
+    file: 'ingenieria-software/guia4-patrones-diseno/index.html',
+    minutes: 130
   }
 ];

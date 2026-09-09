@@ -4,7 +4,7 @@
 
 **Repositorio:** https://github.com/WaltherMoraRivera/Next_Level
 **Hosting:** GitHub Pages (rama `main`, carpeta raíz `/`)
-**Última actualización de este documento:** Bug del motor corregido — el contenido de cada bloque quedaba pegado a la izquierda en pantallas anchas (ver §3.8), afectando a **todas** las guías del sitio. Motor bumped a `?v=9`.
+**Última actualización de este documento:** Nueva guía "Los 23 patrones de diseño (GoF)" en Ingeniería de Software, Unidad 2 (ver §6.8) — primera guía-catálogo del sitio, con menú de navegación directa a cualquiera de los 23 patrones agrupados por categoría. `shared/engine.css` bumped a `?v=10` (estilos nuevos para código, listas y menús dentro de `.rtext`); `shared/universidad-manifest.js` bumped a `?v=5`.
 
 > Ver también [`PROPUESTA_REDISENO.md`](PROPUESTA_REDISENO.md): auditoría, justificación pedagógica y roadmap que originó esta arquitectura.
 
@@ -50,7 +50,8 @@ guias-estudio/
 │   └── ingenieria-software/
 │       ├── guia1-ciclos-de-vida/           # Unidad 1, Módulo 2 (1 de 3 guías del plan, ver §6.7)
 │       ├── guia2-examen-ciclos-de-vida/    # Examen de práctica, 40 preguntas (2 de 3)
-│       └── guia3-pauta-ciclos-de-vida/     # Pauta de respuestas, 40 preguntas (3 de 3) — completa el plan
+│       ├── guia3-pauta-ciclos-de-vida/     # Pauta de respuestas, 40 preguntas (3 de 3) — completa el plan
+│       └── guia4-patrones-diseno/          # Unidad 2, Módulo 1 — catálogo de los 23 patrones GoF (ver §6.8)
 └── assets/                                 # Carpeta creada, actualmente vacía
 ```
 
@@ -359,6 +360,22 @@ A partir del material de cátedra del usuario (`TI2043-U1-M2.pdf`, Unidad 1 · M
 | 1 ✅ | Ciclos de vida de un Proyecto de Software | Contenido — primera exposición al módulo completo | Formato estándar del motor (hook, 4 bloques `teach` con vocabulario, `guided-practice`/`quiz` de 8 preguntas c/u, `match-pairs`, `dnd-sequence`, `open`, `challenge`, `reflect`, `report`), con panel de referencia 📖 — **construida** (`universidad/ingenieria-software/guia1-ciclos-de-vida/`). Verificada end-to-end: 97% (56/58 pts). ~88 min por la extensión real del módulo (43 páginas de cátedra). |
 | 2 ✅ | Examen de práctica (40 preguntas) | Simular condiciones de examen real | Un único bloque `quiz` de 40 preguntas, sin pistas — **construida** (`universidad/ingenieria-software/guia2-examen-ciclos-de-vida/`). Nota técnica: el bloque `quiz` del motor siempre muestra si la respuesta fue correcta apenas se selecciona (no existe en el motor un modo de "caja negra" hasta el final); es la aproximación más fiel a un examen real que el motor soporta hoy, sin escalera de pistas. Verificada end-to-end: 100% (80/80 pts). El usuario detectó a simple vista, revisando una tabla de las 40 letras, dos rachas de 3 iguales seguidas (C-C-C en preguntas 2-4, D-D-D en 10-12) que el conteo total (10-10-10-10) no capturaba; se corrigieron intercambiando la posición de la alternativa correcta entre pares de preguntas no adyacentes, sin alterar el conteo total. Esto originó la convención de §8 sobre rachas consecutivas. |
 | 3 ✅ | Pauta del examen (40 preguntas) | Documento de respuestas y justificación, para revisar después de dar el examen real | 4 bloques `teach` de solo lectura (sin `vocab`, 10 preguntas cada uno), generados programáticamente a partir de las preguntas y justificaciones ya escritas en la Guía 2 (mismo texto exacto de `fb_no`, para evitar transcripción manual y discrepancias) — **construida** (`universidad/ingenieria-software/guia3-pauta-ciclos-de-vida/`). No es un quiz interactivo: es un documento de consulta. Como no contiene bloques puntuables, el informe final muestra 0%/0 pts y el mensaje genérico de nivel más bajo ("💪 Sigue adelante") — confirmado en la verificación en navegador como la única limitación cosmética esperada; el resto de la guía (navegación, cronómetro, botones finales) funciona con normalidad. Completa el plan de 3 guías para esta prueba.
+
+---
+
+## 6.8 Ingeniería de Software (Universidad) — catálogo de los 23 patrones de diseño (Unidad 2, Módulo 1)
+
+`universidad/ingenieria-software/guia4-patrones-diseno/` cubre los 23 patrones de diseño de la Banda de los Cuatro (GoF), agrupados en Creacionales (5), Estructurales (7) y De comportamiento (11). A diferencia de las guías anteriores (pensadas para una sola pasada lineal), esta se diseñó como **catálogo de referencia** para repasar un patrón puntual sin recorrer toda la guía — a solicitud explícita del usuario ("un botón de menú... 23 botones... agrupados por los 3 grandes bloques").
+
+**Estructura de bloques:** `hook`, `goal`, `teach` (menú de navegación), `teach` (Creacionales), `teach` (Estructurales), `teach` (De comportamiento), `reflect`, `report`. Sin `quiz` (decisión explícita del usuario). Cada patrón dentro de su bloque de categoría trae: intención, problema que resuelve, estructura/participantes, ejemplo en Python, ventajas, desventajas y cuándo usarlo.
+
+**Patrón de navegación "menú de temas" (nuevo, reutilizable en futuras guías-catálogo):** no requirió tocar `engine.js` — se construyó enteramente con HTML dentro del `html` de un bloque `teach`, apoyándose en dos piezas que el motor ya exponía:
+- `Engine.go(i)` (ya público) para saltar al bloque de la categoría.
+- Un `id` por patrón (`topic-block`) y `scrollIntoView()` para posicionarse exactamente en él.
+
+**Detalle importante:** `render()` llama a `window.scrollTo({top:0, behavior:'smooth'})` en cada cambio de bloque. Si el `scrollIntoView()` al patrón se ejecuta en el mismo tick, la animación `smooth` del scroll-to-top (que sigue corriendo de forma asíncrona) termina revirtiendo el salto. Se resolvió retrasando el `scrollIntoView()` con `setTimeout(...,260)`, tiempo suficiente para que la animación a top (de corta distancia) ya haya terminado. Cualquier futura guía-catálogo que reutilice este patrón de menú debe aplicar el mismo retraso.
+
+**CSS agregado a `shared/engine.css` (bump a `v=10`, aplicado en las 23 páginas del sitio):** estilos para contenido enriquecido dentro de `.rtext` que antes no existían — `h4`, `ul`/`ol` con viñetas propias (mismo criterio que `.rcard ul` — bullets vía `::before`, porque el reset global quita `list-style`/`padding`), `pre`/`code` con fondo oscuro y `overflow-x:auto`, más las clases nuevas `.topic-tag`, `.topic-block` (con `scroll-margin-top` para no quedar oculto bajo el header sticky), `.back-to-menu`, `.topic-menu-group`, `.topic-menu-grid` y `.topic-pill`.
 
 ---
 
