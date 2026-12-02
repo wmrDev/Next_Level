@@ -28,6 +28,10 @@ img{image-rendering:pixelated}
 .chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px;min-height:36px}
 .chip img{width:20px;height:20px}
 .chip.xp{color:var(--accent-2);font-weight:800}
+/* Íconos propios de 32 px: siempre a escala entera; el margen negativo evita que agranden la línea */
+img.ico{width:32px;height:32px;image-rendering:pixelated;vertical-align:middle;margin:-8px 2px -6px 0;flex:none}
+.btn-chico img.ico,.chip img.ico{margin:-6px 0}
+.etapa-ico img.ico{display:block;margin:0}
 
 /* Botones */
 .btn{background:var(--accent);color:#1A1205;border:none;border-radius:10px;padding:11px 20px;font-weight:800;min-height:46px;box-shadow:0 3px 0 #9A5D04;transition:transform .08s}

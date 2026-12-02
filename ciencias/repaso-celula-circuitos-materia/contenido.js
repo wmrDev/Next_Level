@@ -72,10 +72,10 @@ const JUEGO = {
 </table>`,
 `<h3>Los postulados de la teoría celular</h3>
 <div class="cartas">
-  <div><b>🧱 Unidad estructural</b><span>Todos los seres vivos están formados por una o más células.</span></div>
-  <div><b>⚙️ Unidad funcional</b><span>En la célula ocurren las funciones vitales: nutrición, relación y reproducción.</span></div>
-  <div><b>🌱 Unidad de origen</b><span>Toda célula proviene de otra célula preexistente (Virchow).</span></div>
-  <div><b>🧬 Unidad genética</b><span>La célula contiene el material hereditario (ADN), que pasa de la célula madre a las células hijas.</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_ladrillos.png" alt=""> Unidad estructural</b><span>Todos los seres vivos están formados por una o más células.</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_engranaje.png" alt=""> Unidad funcional</b><span>En la célula ocurren las funciones vitales: nutrición, relación y reproducción.</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_brote.png" alt=""> Unidad de origen</b><span>Toda célula proviene de otra célula preexistente (Virchow).</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_adn.png" alt=""> Unidad genética</b><span>La célula contiene el material hereditario (ADN), que pasa de la célula madre a las células hijas.</span></div>
 </div>
 <div class="dato">Idea clave del programa: el modelo de célula <b>cambió gracias a nuevas evidencias</b>, sobre todo con microscopios cada vez mejores (en el siglo XX, el microscopio electrónico permitió ver los organelos).</div>`
       ]},
@@ -318,7 +318,7 @@ const JUEGO = {
 <tr><td>Dejan pasar fácilmente la corriente: <b>metales</b> como el cobre, el aluminio y el hierro; también el grafito y el agua con sales.</td><td>Casi no dejan pasar la corriente: <b>plástico, goma, vidrio, madera seca, cerámica</b>.</td></tr>
 </table>
 <p>Por eso los cables son de <b>cobre</b> por dentro (conducen) y de <b>plástico</b> por fuera (aíslan y nos protegen).</p>
-<div class="dato">⚠️ El agua de la llave tiene sales disueltas y conduce: nunca toques artefactos eléctricos con las manos mojadas.</div>`
+<div class="dato"><img class="ico" src="../../shared/gaming/arte/iconos/ico_alerta.png" alt=""> El agua de la llave tiene sales disueltas y conduce: nunca toques artefactos eléctricos con las manos mojadas.</div>`
       ]},
 
       { tipo: 'leccion', titulo: 'Voltaje, corriente y resistencia', kael: 'Tres magnitudes y una fórmula. Tranquilo: es multiplicar y dividir, nada de magia negra.', min: 5, paginas: [

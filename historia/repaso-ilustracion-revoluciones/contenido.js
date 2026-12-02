@@ -40,9 +40,9 @@ const JUEGO = {
 `<h3>¿Cómo era Europa antes de la Ilustración?</h3>
 <p>Entre los siglos XVI y XVIII, casi toda Europa vivía bajo el <b>Antiguo Régimen</b>: el sistema político, social y económico que existía <b>antes de las revoluciones</b>. Tenía tres pilares:</p>
 <div class="trio">
-  <div><b>👑 Política</b><span>Monarquía absoluta</span></div>
-  <div><b>🏰 Sociedad</b><span>Estamentos con privilegios</span></div>
-  <div><b>🌾 Economía</b><span>Agraria y mercantilista</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_corona.png" alt=""> Política</b><span>Monarquía absoluta</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_castillo.png" alt=""> Sociedad</b><span>Estamentos con privilegios</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_trigo.png" alt=""> Economía</b><span>Agraria y mercantilista</span></div>
 </div>
 <div class="dato"><b>Absolutismo:</b> el rey concentraba <u>todo</u> el poder: hacía las leyes, las aplicaba y juzgaba. No rendía cuentas a ningún parlamento ni tribunal.</div>`,
 `<h3>El derecho divino de los reyes</h3>
@@ -99,10 +99,10 @@ const JUEGO = {
       { tipo: 'leccion', titulo: 'Las grandes ideas ilustradas', kael: 'Cuatro ideas, como cuatro cartas de poder. Se repiten en todo el juego… y en la prueba.', min: 4, paginas: [
 `<h3>Las cuatro ideas del temario</h3>
 <div class="cartas">
-  <div><b>🧠 Razón</b><span>Guía para conocer el mundo y organizar la sociedad, por sobre la tradición.</span></div>
-  <div><b>🕊️ Libertad</b><span>Las personas nacen libres: libertad de pensamiento, de expresión, de religión y de comercio.</span></div>
-  <div><b>⚖️ Igualdad</b><span>Igualdad <u>ante la ley</u>: las mismas leyes para todos, sin privilegios de nacimiento.</span></div>
-  <div><b>🗳️ Soberanía popular</b><span>El poder pertenece al pueblo, no a Dios ni a la sangre real. El gobierno gobierna con su consentimiento.</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_lampara.png" alt=""> Razón</b><span>Guía para conocer el mundo y organizar la sociedad, por sobre la tradición.</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_paloma.png" alt=""> Libertad</b><span>Las personas nacen libres: libertad de pensamiento, de expresión, de religión y de comercio.</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_balanza.png" alt=""> Igualdad</b><span>Igualdad <u>ante la ley</u>: las mismas leyes para todos, sin privilegios de nacimiento.</span></div>
+  <div><b><img class="ico" src="../../shared/gaming/arte/iconos/ico_urna.png" alt=""> Soberanía popular</b><span>El poder pertenece al pueblo, no a Dios ni a la sangre real. El gobierno gobierna con su consentimiento.</span></div>
 </div>`,
 `<h3>Otras ideas que también se preguntan</h3>
 <ul>
@@ -143,7 +143,7 @@ const JUEGO = {
 <p><b>Lectura:</b> las personas se unen por un <b>acuerdo (contrato social)</b>. Al obedecer leyes que el pueblo mismo decide (la <b>voluntad general</b>), cada uno «se obedece a sí mismo». Base de la <b>soberanía popular</b>.</p>`,
 `<h3>Voltaire y una trampa famosa</h3>
 <p><b>Voltaire</b> luchó contra el <b>fanatismo religioso</b> y defendió la <b>tolerancia</b>: que nadie fuera perseguido por su religión o sus opiniones. En su <i>Tratado sobre la tolerancia</i> (1763) defendió a una familia protestante condenada injustamente.</p>
-<div class="dato">⚠️ <b>Trampa:</b> la frase «No estoy de acuerdo con lo que dices, pero defenderé con mi vida tu derecho a decirlo» <b>no es de Voltaire</b>. La escribió la autora inglesa Evelyn Beatrice Hall en 1906, para <u>resumir</u> sus ideas. Resume bien su pensamiento, pero no la escribió él.</div>
+<div class="dato"><img class="ico" src="../../shared/gaming/arte/iconos/ico_alerta.png" alt=""> <b>Trampa:</b> la frase «No estoy de acuerdo con lo que dices, pero defenderé con mi vida tu derecho a decirlo» <b>no es de Voltaire</b>. La escribió la autora inglesa Evelyn Beatrice Hall en 1906, para <u>resumir</u> sus ideas. Resume bien su pensamiento, pero no la escribió él.</div>
 <p>También aparecen en la unidad <b>Diderot</b> (la Enciclopedia) y <b>Kant</b> («Sapere aude»).</p>`
       ]},
 
