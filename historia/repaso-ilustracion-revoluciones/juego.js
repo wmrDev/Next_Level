@@ -1,0 +1,483 @@
+/* ══════════════════════════════════════════════════════════
+   MOTOR DE LA GUÍA-JUEGO (sin bibliotecas)
+   Pantallas: inicio → mapa → mundo → etapa (lección, emparejar,
+   ordenar, clasificar, jefe). Progreso por jugador en localStorage.
+   ══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  const D = JUEGO;
+  const KEY = 'historia-juego-u3:v1';
+  const app = document.getElementById('app');
+  const L = 'ABCD';
+
+  /* ───────── Utilidades ───────── */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const mezclar = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+
+  /* ───────── Guardado ───────── */
+  let puedeGuardar = true;
+  function cargar() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { puedeGuardar = false; }
+    if (!s || s.v !== 1) s = { v: 1, actual: null, mute: false, perfiles: {} };
+    D.jugadores.forEach(j => { if (!s.perfiles[j.id]) s.perfiles[j.id] = { nick: j.nick, xp: 0, hecho: {}, jefes: {} }; });
+    return s;
+  }
+  let S = cargar();
+  function guardar() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { puedeGuardar = false; }
+  }
+  const P = () => S.perfiles[S.actual];
+
+  function registrarPortal() {
+    // El portal (index.html raíz) lee progreso_<id> para marcar la guía como completada.
+    const p = P(); if (!p) return;
+    const jefes = D.mundos.map(m => p.jefes[m.id]);
+    if (!jefes.every(j => j && j.ganado)) return;
+    const pct = Math.round(jefes.reduce((a, j) => a + j.mejor, 0) / jefes.length);
+    try {
+      const prev = JSON.parse(localStorage.getItem('progreso_' + D.id) || 'null');
+      if (prev && prev.pct >= pct) return;
+      localStorage.setItem('progreso_' + D.id, JSON.stringify({ completado: true, total: pct, max: 100, pct, skills: {}, fecha: new Date().toISOString() }));
+    } catch (e) { /* sin almacenamiento */ }
+  }
+
+  /* ───────── Sonido (Web Audio, sintetizado) ───────── */
+  let ctx = null;
+  function tono(f, t0, dur, tipo = 'square', vol = 0.06) {
+    if (S.mute) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ctx.currentTime + t0, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = tipo; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) { /* sin audio */ }
+  }
+  function ruido(t0, dur, vol = 0.12) {
+    if (S.mute) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = vol;
+      s.connect(g).connect(ctx.destination); s.start(ctx.currentTime + t0);
+    } catch (e) { /* sin audio */ }
+  }
+  const SFX = {
+    clic: () => tono(520, 0, 0.05, 'square', 0.03),
+    ok: () => { tono(660, 0, 0.09); tono(990, 0.08, 0.14); },
+    mal: () => { tono(200, 0, 0.18, 'sawtooth', 0.05); tono(150, 0.12, 0.22, 'sawtooth', 0.05); },
+    golpe: () => ruido(0, 0.18),
+    victoria: () => [523, 659, 784, 1047].forEach((f, i) => tono(f, i * 0.12, 0.25, 'square', 0.05)),
+    derrota: () => [392, 330, 262, 196].forEach((f, i) => tono(f, i * 0.16, 0.3, 'triangle', 0.07)),
+    nivel: () => [784, 988, 1175].forEach((f, i) => tono(f, i * 0.09, 0.16, 'square', 0.04))
+  };
+
+  /* ───────── Sprites ───────── */
+  const FR = {
+    zayler: { idle: 4, victory: 7, cast: 8, jump: 4, walk_der: 8, idle_der: 4, attack_der: 8, hit_der: 6, death_der: 7, cast_der: 8 },
+    kael: { idle: 4, attack: 6, cast: 6, hit: 6, walk: 8 },
+    merodeador_fenrik: { idle: 4, attack: 7, hit: 6, death: 8 },
+    ratero_kitsara: { idle: 4, attack: 8, hit: 6, death: 8 },
+    vastago_pyrakkan_elite: { idle: 4, attack: 8, hit: 6, death: 8 }
+  };
+  const PX = { kael: 96 };
+  function anim(el, who, name, opts = {}) {
+    if (!el) return;
+    const f = FR[who][name];
+    el.dataset.who = who; el.dataset.anim = name;
+    el.style.setProperty('--fw', (PX[who] || 144) + 'px');
+    el.style.backgroundImage = `url(arte/sprites/${who}_${name}.png)`;
+    el.style.setProperty('--f', f);
+    el.style.setProperty('--dur', (opts.ms || f * (/idle/.test(name) ? 190 : 95)) + 'ms');
+    el.style.setProperty('--it', opts.once ? '1' : 'infinite');
+    el.classList.toggle('ambient', /idle/.test(name));
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    el.onanimationend = opts.once && !opts.hold ? () => anim(el, who, opts.then || (who === 'zayler' && /_der/.test(name) ? 'idle_der' : 'idle')) : null;
+  }
+  function activarSprites(root = app) {
+    $$('[data-spr]', root).forEach(el => { const [w, n] = el.dataset.spr.split(' '); anim(el, w, n); });
+  }
+
+  /* ───────── Kael: avisos ───────── */
+  let avisoT = null;
+  function say(txt, accion = 'cast') {
+    const a = $('#aviso'); if (!a) return;
+    $('.aviso-txt', a).textContent = txt;
+    a.classList.add('ver');
+    anim($('.spr', a), 'kael', accion, { once: true });
+    clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove('ver'), 4200);
+  }
+
+  /* ───────── Marco común ───────── */
+  function barra(extra = '') {
+    const p = P();
+    return `<header class="barra">
+      <a class="btn-chico" href="../../index.html" title="Volver al portal NextLevel">🏠 Portal</a>
+      <div class="barra-titulo">${esc(D.titulo)}</div>
+      ${extra}
+      ${p ? `<button class="chip" data-ir="inicio" title="Cambiar de jugador">🎮 ${esc(p.nick)}</button>
+      <span class="chip xp" title="Experiencia"><img src="arte/iconos/orbes_del_alba.png" alt="">${p.xp} XP</span>` : ''}
+      <button class="btn-chico" id="btn-mute" aria-pressed="${S.mute}" title="Sonido">${S.mute ? '🔇' : '🔊'}</button>
+    </header>`;
+  }
+  function pintar(html) {
+    app.innerHTML = html;
+    window.scrollTo(0, 0);
+    activarSprites();
+    const m = $('#btn-mute');
+    if (m) m.onclick = () => { S.mute = !S.mute; guardar(); m.textContent = S.mute ? '🔇' : '🔊'; m.setAttribute('aria-pressed', S.mute); if (!S.mute) SFX.clic(); };
+    $$('[data-ir]').forEach(b => b.onclick = () => { SFX.clic(); IR[b.dataset.ir](b.dataset.arg); });
+  }
+
+  /* ───────── Desbloqueos ───────── */
+  const mundoAbierto = w => w === 0 || !!(P().jefes[D.mundos[w - 1].id] || {}).ganado;
+  const hecho = (m, i) => !!P().hecho[m.id + ':' + i];
+  const etapaAbierta = (m, i) => i === 0 || hecho(m, i - 1);
+  const ICONO = { leccion: '📜', emparejar: '🔗', ordenar: '⏳', clasificar: '🗂️', jefe: '⚔️' };
+  const TIPO = { leccion: 'Lección', emparejar: 'Emparejar', ordenar: 'Línea de tiempo', clasificar: 'Clasificar', jefe: 'Batalla' };
+
+  function completar(m, i, xp) {
+    const k = m.id + ':' + i, nuevo = !P().hecho[k];
+    P().hecho[k] = true;
+    const ganado = nuevo ? xp : Math.round(xp / 4);
+    P().xp += ganado; guardar();
+    return ganado;
+  }
+
+  /* ═════════════ PANTALLAS ═════════════ */
+  const IR = {};
+
+  IR.inicio = function () {
+    const cards = D.jugadores.map(j => {
+      const p = S.perfiles[j.id], jefes = D.mundos.filter(m => (p.jefes[m.id] || {}).ganado).length;
+      return `<div class="jugador">
+        <div class="jugador-cab"><span class="jugador-nick">${esc(p.nick)}</span>
+          <button class="btn-chico" data-editar="${j.id}" title="Cambiar nick">✏️</button></div>
+        <div class="jugador-dato">${p.xp} XP · ${jefes}/3 jefes derrotados</div>
+        <button class="btn" data-jugar="${j.id}">Jugar como ${esc(p.nick)}</button>
+      </div>`;
+    }).join('');
+    pintar(`${barra()}
+      <section class="portada" style="background-image:linear-gradient(90deg,rgba(8,9,14,.92),rgba(8,9,14,.55)),url(arte/fondo_titulo_supervivencia.jpg)">
+        <div class="portada-txt">
+          <p class="etiqueta">Historia · 8° básico · Repaso para la prueba</p>
+          <h1>${esc(D.titulo)}</h1>
+          <p class="portada-sub">${esc(D.subtitulo)}</p>
+          <p>3 mundos, 3 jefes y 3 sesiones de unos 30 minutos. Para vencer a cada jefe necesitas responder bien al menos 9 de 12 preguntas.</p>
+        </div>
+        <div class="portada-heroes"><div class="spr s1" data-spr="kael idle"></div><div class="spr s125" data-spr="zayler idle"></div></div>
+      </section>
+      <h2 class="sec">¿Quién juega?</h2>
+      <div class="jugadores">${cards}</div>
+      ${puedeGuardar ? '' : '<p class="alerta">⚠️ Este navegador no deja guardar el progreso: se perderá al cerrar la página.</p>'}`);
+    $$('[data-jugar]').forEach(b => b.onclick = () => { S.actual = b.dataset.jugar; guardar(); SFX.nivel(); IR.mapa(); });
+    $$('[data-editar]').forEach(b => b.onclick = () => {
+      const id = b.dataset.editar, box = b.closest('.jugador'), cab = $('.jugador-cab', box);
+      cab.innerHTML = `<input class="nick-input" maxlength="20" aria-label="Nuevo nick" value="${esc(S.perfiles[id].nick)}"><button class="btn-chico">Guardar</button>`;
+      const inp = $('input', cab); inp.focus(); inp.select();
+      const ok = () => { const v = inp.value.trim(); if (v) S.perfiles[id].nick = v.slice(0, 20); guardar(); IR.inicio(); };
+      $('button', cab).onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') IR.inicio(); };
+    });
+  };
+
+  IR.mapa = function () {
+    if (!P()) return IR.inicio();
+    const cards = D.mundos.map((m, w) => {
+      const abierto = mundoAbierto(w), n = m.etapas.length, k = m.etapas.filter((_, i) => hecho(m, i)).length;
+      const j = P().jefes[m.id];
+      return `<button class="mundo ${abierto ? '' : 'cerrado'}" ${abierto ? `data-ir="mundo" data-arg="${w}"` : 'disabled'} style="--mc:${m.color}">
+        <span class="mundo-img" style="background-image:url(arte/salas/${m.sala}.jpg)"></span>
+        <span class="mundo-num">Mundo ${w + 1}</span>
+        <span class="mundo-nombre">${esc(m.nombre)}</span>
+        <span class="mundo-tema">${esc(m.tema)}</span>
+        <span class="barrita"><span style="width:${Math.round(k / n * 100)}%"></span></span>
+        <span class="mundo-estado">${abierto ? (j && j.ganado ? `✓ Jefe derrotado · mejor ${j.mejor}%` : `${k}/${n} etapas`) : `🔒 Derrota al jefe del mundo ${w}`}</span>
+      </button>`;
+    }).join('');
+    const todos = D.mundos.every(m => (P().jefes[m.id] || {}).ganado);
+    pintar(`${barra()}
+      <h2 class="sec">Mapa de la aventura</h2>
+      <p class="guia">Cada mundo es una sesión de unos 30 minutos: lecciones, minijuegos y un jefe al final.</p>
+      <div class="mundos">${cards}</div>
+      ${todos ? `<div class="centro"><button class="btn grande" data-ir="final">🏆 Ver diploma</button></div>` : ''}`);
+    say(todos ? `¡Los tres jefes cayeron, ${P().nick}! Ya puedes ver tu diploma.` :
+      `Hola, ${P().nick}. Elige un mundo. Los que tienen candado se abren al derrotar al jefe anterior.`, 'idle');
+  };
+
+  IR.mundo = function (w) {
+    w = +w; const m = D.mundos[w];
+    const lista = m.etapas.map((e, i) => {
+      const ab = etapaAbierta(m, i), ok = hecho(m, i);
+      return `<li><button class="etapa ${ok ? 'ok' : ''}" ${ab ? `data-etapa="${i}"` : 'disabled'}>
+        <span class="etapa-ico">${ab ? ICONO[e.tipo] : '🔒'}</span>
+        <span class="etapa-txt"><b>${esc(e.titulo)}</b><small>${TIPO[e.tipo]} · ~${e.min} min</small></span>
+        <span class="etapa-ok">${ok ? '✓' : ab ? '▶' : ''}</span></button></li>`;
+    }).join('');
+    pintar(`${barra(`<button class="btn-chico" data-ir="mapa">🗺️ Mapa</button>`)}
+      <section class="escenario" style="background-image:url(arte/salas/${m.sala}.jpg)">
+        <div class="escenario-rotulo" style="--mc:${m.color}">Mundo ${w + 1} · ${esc(m.nombre)}</div>
+      </section>
+      <div class="dialogo"><div class="spr s1 ambient" data-spr="kael idle"></div>
+        <div class="burbuja"><b>Kael</b><p>${esc(m.intro)}</p></div></div>
+      <div class="fila-btn"><button class="btn sec-btn" id="btn-apuntes">📒 Apuntes del mundo</button></div>
+      <ol class="etapas">${lista}</ol>`);
+    $('#btn-apuntes').onclick = () => { SFX.clic(); apuntes(m); };
+    $$('[data-etapa]').forEach(b => b.onclick = () => { SFX.clic(); abrirEtapa(w, +b.dataset.etapa); });
+  };
+
+  function apuntes(m) {
+    const ov = document.createElement('div');
+    ov.className = 'overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = `<div class="overlay-caja pergamino">${m.resumen}<div class="centro"><button class="btn">Cerrar apuntes</button></div></div>`;
+    document.body.appendChild(ov);
+    const cerrar = () => { ov.remove(); document.removeEventListener('keydown', esc_); };
+    const esc_ = e => { if (e.key === 'Escape') cerrar(); };
+    $('button', ov).onclick = cerrar; ov.onclick = e => { if (e.target === ov) cerrar(); };
+    document.addEventListener('keydown', esc_); $('button', ov).focus();
+  }
+
+  function abrirEtapa(w, i) {
+    const e = D.mundos[w].etapas[i];
+    ({ leccion, emparejar, ordenar, clasificar, jefe })[e.tipo](w, i, e);
+  }
+
+  function cabEtapa(w, i, e) {
+    const m = D.mundos[w];
+    return `${barra(`<button class="btn-chico" data-ir="mundo" data-arg="${w}">↩ Mundo ${w + 1}</button>`)}
+      <p class="meta">Mundo ${w + 1} · ${esc(m.nombre)} · ${TIPO[e.tipo]} ${i + 1}/${m.etapas.length}</p>
+      <h2 class="titulo-etapa">${ICONO[e.tipo]} ${esc(e.titulo)}</h2>`;
+  }
+
+  function cierre(w, i, xp, texto) {
+    const m = D.mundos[w], g = completar(m, i, xp), sig = i + 1 < m.etapas.length;
+    SFX.nivel();
+    return `<div class="resultado" role="status"><p class="res-xp">+${g} XP</p><p>${texto}</p>
+      <div class="fila-btn">${sig ? `<button class="btn" data-sig>Siguiente etapa ▶</button>` : ''}
+      <button class="btn sec-btn" data-ir="mundo" data-arg="${w}">Volver al mundo</button></div></div>`;
+  }
+  function enlazarSig(w, i) { const b = $('[data-sig]'); if (b) b.onclick = () => { SFX.clic(); abrirEtapa(w, i + 1); }; $$('[data-ir]').forEach(x => x.onclick = () => { SFX.clic(); IR[x.dataset.ir](x.dataset.arg); }); }
+
+  /* ───────── Lección ───────── */
+  function leccion(w, i, e) {
+    let pag = 0;
+    const dib = () => {
+      const n = e.paginas.length;
+      pintar(`${cabEtapa(w, i, e)}
+        <div class="puntos" aria-label="Página ${pag + 1} de ${n}">${e.paginas.map((_, k) => `<span class="${k === pag ? 'act' : k < pag ? 'vis' : ''}"></span>`).join('')}</div>
+        <article class="pergamino">${e.paginas[pag]}</article>
+        <div class="fila-btn nav">
+          <button class="btn sec-btn" id="ant" ${pag === 0 ? 'disabled' : ''}>◀ Anterior</button>
+          <button class="btn" id="sig">${pag === n - 1 ? 'Terminar lección ✓' : 'Siguiente ▶'}</button>
+        </div><div id="fin"></div>`);
+      $('#ant').onclick = () => { SFX.clic(); pag--; dib(); };
+      $('#sig').onclick = () => {
+        SFX.clic();
+        if (pag < n - 1) { pag++; dib(); return; }
+        $('.nav').remove();
+        $('#fin').innerHTML = cierre(w, i, 20, 'Lección completada. Si algo no quedó claro, vuelve a leerla o revisa los apuntes del mundo.');
+        enlazarSig(w, i);
+        say(rnd(['Lección guardada. Siguiente.', 'Bien. Esto va a salir en la prueba, créeme.', 'Leído y archivado. Sigamos.']), 'attack');
+      };
+    };
+    dib();
+  }
+
+  /* ───────── Emparejar ───────── */
+  function emparejar(w, i, e) {
+    const der = mezclar(e.pares.map((p, k) => ({ t: p[1], k })));
+    let sel = null, err = 0, hechos = 0;
+    pintar(`${cabEtapa(w, i, e)}<p class="guia">${esc(e.instrucciones)}</p>
+      <div class="emparejar">
+        <div class="col">${e.pares.map((p, k) => `<button class="ficha izq" data-k="${k}">${esc(p[0])}</button>`).join('')}</div>
+        <div class="col">${der.map(d => `<button class="ficha der" data-k="${d.k}">${esc(d.t)}</button>`).join('')}</div>
+      </div><p class="estado" aria-live="polite"></p><div id="fin"></div>`);
+    $$('.izq').forEach(b => b.onclick = () => { SFX.clic(); $$('.izq').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; });
+    $$('.der').forEach(b => b.onclick = () => {
+      if (!sel) { $('.estado').textContent = 'Primero toca un elemento de la columna izquierda.'; return; }
+      if (sel.dataset.k === b.dataset.k) {
+        SFX.ok(); [sel, b].forEach(x => { x.classList.remove('sel'); x.classList.add('ok'); x.disabled = true; });
+        sel = null; hechos++; $('.estado').textContent = `✓ Par correcto (${hechos}/${e.pares.length})`;
+        if (hechos === e.pares.length) {
+          $('#fin').innerHTML = cierre(w, i, Math.max(10, 30 - err * 5), err ? `Completado con ${err} error(es).` : '¡Perfecto, sin errores!');
+          enlazarSig(w, i); say(err ? 'Listo. Algunos tropiezos, pero listo.' : 'Sin un solo error. Me caes bien.', 'attack');
+        }
+      } else {
+        SFX.mal(); err++; b.classList.add('mal'); setTimeout(() => b.classList.remove('mal'), 500);
+        $('.estado').textContent = '✗ Ese par no corresponde. Intenta de nuevo.';
+      }
+    });
+  }
+
+  /* ───────── Ordenar ───────── */
+  function ordenar(w, i, e) {
+    const pool = mezclar(e.items.map((it, k) => ({ t: it[0], y: it[1], k })));
+    let sig = 0, err = 0;
+    pintar(`${cabEtapa(w, i, e)}<p class="guia">${esc(e.instrucciones)}</p>
+      <div class="ordenar"><div class="pool">${pool.map(p => `<button class="ficha" data-k="${p.k}">${esc(p.t)}</button>`).join('')}</div>
+      <ol class="linea" aria-label="Tu línea de tiempo"></ol></div>
+      <p class="estado" aria-live="polite"></p><div id="fin"></div>`);
+    $$('.pool .ficha').forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      if (k === sig) {
+        SFX.ok(); b.remove();
+        $('.linea').insertAdjacentHTML('beforeend', `<li><span class="anio">${esc(e.items[k][1])}</span>${esc(e.items[k][0])}</li>`);
+        sig++; $('.estado').textContent = `✓ Correcto (${sig}/${e.items.length})`;
+        if (sig === e.items.length) {
+          $('#fin').innerHTML = cierre(w, i, Math.max(10, 30 - err * 3), err ? `Línea completa con ${err} error(es). Repasa las fechas que te costaron.` : '¡Línea perfecta!');
+          enlazarSig(w, i); say('Cronología lista. Las fechas son la mitad de la prueba.', 'attack');
+        }
+      } else {
+        SFX.mal(); err++; b.classList.add('mal'); setTimeout(() => b.classList.remove('mal'), 500);
+        $('.estado').textContent = '✗ Ese hecho todavía no va. Busca el más antiguo de los que quedan.';
+      }
+    });
+  }
+
+  /* ───────── Clasificar ───────── */
+  function clasificar(w, i, e) {
+    const items = mezclar(e.items); let k = 0, err = 0;
+    const dib = () => {
+      pintar(`${cabEtapa(w, i, e)}<p class="guia">${esc(e.instrucciones)}</p>
+        <div class="clasificar"><p class="contador">${k + 1} / ${items.length}</p>
+        <div class="tarjeta-grande">${esc(items[k][0])}</div>
+        <div class="grupos g${e.grupos.length}">${e.grupos.map((g, x) => `<button class="btn grupo" data-g="${x}">${esc(g)}</button>`).join('')}</div>
+        <p class="estado" aria-live="polite"></p></div><div id="fin"></div>`);
+      $$('.grupo').forEach(b => b.onclick = () => {
+        $$('.grupo').forEach(x => x.disabled = true);
+        const bien = +b.dataset.g === items[k][1];
+        const avanzar = () => { k++; if (k < items.length) dib(); else fin(); };
+        if (bien) { SFX.ok(); b.classList.add('ok'); $('.estado').textContent = '✓ ¡Correcto!'; setTimeout(avanzar, 650); }
+        else {
+          SFX.mal(); err++; b.classList.add('mal');
+          $('.estado').innerHTML = `✗ Va en <b>${esc(e.grupos[items[k][1]])}</b>. <button class="btn-chico" id="seguir">Seguir ▶</button>`;
+          $('#seguir').onclick = avanzar; $('#seguir').focus();
+        }
+      });
+    };
+    const fin = () => {
+      $('.clasificar').innerHTML = `<p class="guia">${items.length - err} de ${items.length} bien clasificadas.</p>`;
+      $('#fin').innerHTML = cierre(w, i, Math.max(10, 30 - err * 4), err ? 'Revisa las que fallaste en los apuntes del mundo.' : '¡Todas correctas!');
+      enlazarSig(w, i); say(err ? 'Hecho. Repasa las que fallaste.' : 'Todas correctas. Así se hace.', 'attack');
+    };
+    dib();
+  }
+
+  /* ───────── Jefe ───────── */
+  function jefe(w, i, e) {
+    const m = D.mundos[w], J = e.jefe, Q = e.preguntas, VID = D.vidasJefe;
+    pintar(`${cabEtapa(w, i, e)}
+      <section class="arena" style="background-image:url(arte/salas/${J.sala}.jpg)">
+        <div class="arena-luchador"><div class="spr s125" data-spr="zayler idle_der"></div></div>
+        <div class="arena-luchador jefe-lado"><div class="spr s125 flip" data-spr="${J.sprite} idle"></div></div>
+      </section>
+      <div class="dialogo"><div class="spr s1" data-spr="kael idle"></div>
+        <div class="burbuja"><b>${esc(J.nombre)}</b><p>${esc(J.entrada)}</p></div></div>
+      <ul class="reglas"><li>${Q.length} preguntas de alternativas, sin pistas, como en la prueba.</li>
+        <li>Tienes ${VID} vidas: cada error cuesta una. Con ${VID} errores pierdes y puedes reintentar.</li>
+        <li>Para ganar necesitas al menos ${Q.length - VID + 1} respuestas correctas.</li></ul>
+      <div class="centro"><button class="btn grande" id="empezar">⚔️ ¡A la batalla!</button></div>`);
+    $('#empezar').onclick = () => { SFX.nivel(); batalla(w, i, e); };
+  }
+
+  function batalla(w, i, e) {
+    const m = D.mundos[w], J = e.jefe, Q = e.preguntas, VID = D.vidasJefe;
+    let q = 0, vidas = VID, bien = 0; const fallos = [];
+    pintar(`${cabEtapa(w, i, e)}
+      <section class="arena" style="background-image:url(arte/salas/${J.sala}.jpg)">
+        <div class="hud">
+          <div class="hud-lado"><span class="hud-nombre">${esc(P().nick)}</span><span class="vidas" aria-label="Vidas"></span></div>
+          <div class="hud-lado der"><span class="hud-nombre">${esc(J.nombre)}</span><span class="hp"><span></span></span></div>
+        </div>
+        <div class="arena-luchador"><div class="spr s125" id="heroe"></div></div>
+        <div class="arena-luchador jefe-lado"><div class="spr s125 flip" id="villano"></div></div>
+      </section>
+      <div class="pregunta" aria-live="polite"></div>`);
+    const heroe = $('#heroe'), villano = $('#villano');
+    anim(heroe, 'zayler', 'idle_der'); anim(villano, J.sprite, 'idle');
+    const hud = () => {
+      if (!$('.vidas')) return; // la pantalla ya cambió
+      $('.vidas').innerHTML = Array.from({ length: VID }, (_, k) => `<img src="arte/iconos/vitalidad.png" alt="" class="${k < vidas ? '' : 'perdida'}">`).join('') + `<span class="sr">${vidas} de ${VID}</span>`;
+      $('.hp span').style.width = `${Math.round((Q.length - bien) / Q.length * 100)}%`;
+    };
+    const mostrar = () => {
+      hud();
+      const p = Q[q];
+      $('.pregunta').innerHTML = `<p class="contador">Pregunta ${q + 1} de ${Q.length}</p><h3>${esc(p.q)}</h3>
+        <div class="opciones">${p.o.map((o, k) => `<button class="opcion" data-k="${k}"><span class="letra">${L[k]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+        <div class="feedback"></div>`;
+      $$('.opcion').forEach(b => b.onclick = () => responder(+b.dataset.k));
+    };
+    const responder = k => {
+      const p = Q[q], ok = k === p.c;
+      $$('.opcion').forEach(b => { b.disabled = true; const x = +b.dataset.k; if (x === p.c) b.classList.add('ok'); else if (x === k) b.classList.add('mal'); });
+      if (ok) {
+        bien++; SFX.ok(); anim(heroe, 'zayler', 'attack_der', { once: true });
+        setTimeout(() => { SFX.golpe(); anim(villano, J.sprite, 'hit', { once: true }); hud(); }, 380);
+      } else {
+        vidas--; fallos.push({ p, k }); SFX.mal(); anim(villano, J.sprite, 'attack', { once: true });
+        setTimeout(() => { SFX.golpe(); anim(heroe, 'zayler', 'hit_der', { once: true }); hud(); }, 420);
+      }
+      const ultimo = q === Q.length - 1 || vidas === 0;
+      $('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-mal'}"><b>${ok ? '✅ ¡Correcto!' : `❌ La correcta era la ${L[p.c]}.`}</b> ${esc(p.por)}</div>
+        <div class="centro"><button class="btn" id="cont">${ultimo ? 'Ver resultado' : 'Siguiente pregunta ▶'}</button></div>`;
+      $('#cont').focus({ preventScroll: true });
+      $('.feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      $('#cont').onclick = () => { SFX.clic(); if (vidas === 0) return final(false); q++; if (q < Q.length) mostrar(); else final(true); };
+    };
+    const final = gano => {
+      const pct = Math.round(bien / Q.length * 100), resp = gano ? Q.length : q + 1;
+      const rep = fallos.length ? `<details class="repaso" open><summary>Repasa tus errores (${fallos.length})</summary>
+        ${fallos.map(f => `<div class="rep"><p><b>${esc(f.p.q)}</b></p><p>Respondiste: ${L[f.k]}) ${esc(f.p.o[f.k])}</p><p class="rep-ok">Correcta: ${L[f.p.c]}) ${esc(f.p.o[f.p.c])}</p><p class="rep-por">${esc(f.p.por)}</p></div>`).join('')}</details>` : '';
+      let txt;
+      if (gano) {
+        SFX.victoria(); anim(villano, J.sprite, 'death', { once: true, hold: true }); anim(heroe, 'zayler', 'victory');
+        const prev = P().jefes[m.id] || { mejor: 0 };
+        P().jefes[m.id] = { ganado: true, mejor: Math.max(prev.mejor || 0, pct) };
+        const g = completar(m, i, 50 + bien * 10); registrarPortal();
+        txt = `<h3>🏆 ¡${esc(J.nombre)} derrotado!</h3><p class="res-xp">+${g} XP</p><p>${bien} de ${Q.length} correctas (${pct} %).</p>`;
+        say(w === D.mundos.length - 1 ? `¡El Antiguo Régimen cayó! Bien jugado, ${P().nick}.` : `¡Jefe derrotado! El mundo ${w + 2} está abierto.`, 'attack');
+      } else {
+        SFX.derrota(); anim(heroe, 'zayler', 'death_der', { once: true, hold: true }); anim(villano, J.sprite, 'attack', { once: true });
+        P().xp += bien * 5; guardar();
+        txt = `<h3>💀 Te quedaste sin vidas</h3><p>Llegaste a la pregunta ${resp} de ${Q.length} con ${bien} correctas. Repasa tus errores y vuelve a intentarlo: las preguntas son las mismas.</p>`;
+        say('Caíste. Lee los errores de abajo y vuelve a intentarlo.', 'hit');
+      }
+      $('.pregunta').innerHTML = `<div class="resultado">${txt}
+        <div class="fila-btn">${gano ? (w + 1 < D.mundos.length ? `<button class="btn" data-ir="mundo" data-arg="${w + 1}">Ir al mundo ${w + 2} ▶</button>` : `<button class="btn" data-ir="final">🏆 Ver diploma</button>`) : `<button class="btn" id="otra">↻ Reintentar</button>`}
+        <button class="btn sec-btn" id="ap">📒 Apuntes</button>
+        <button class="btn sec-btn" data-ir="mundo" data-arg="${w}">Volver al mundo</button></div></div>${rep}`;
+      $$('[data-ir]', $('.pregunta')).forEach(x => x.onclick = () => { SFX.clic(); IR[x.dataset.ir](x.dataset.arg); });
+      const o = $('#otra'); if (o) o.onclick = () => { SFX.nivel(); batalla(w, i, e); };
+      $('#ap').onclick = () => apuntes(m);
+      const vx = $('.barra .xp'); if (vx) vx.innerHTML = `<img src="arte/iconos/orbes_del_alba.png" alt="">${P().xp} XP`;
+    };
+    mostrar();
+  }
+
+  /* ───────── Diploma ───────── */
+  IR.final = function () {
+    const p = P();
+    const filas = D.mundos.map(m => `<tr><td>${esc(m.nombre)}</td><td>${esc(m.tema)}</td><td>${(p.jefes[m.id] || {}).mejor || 0} %</td></tr>`).join('');
+    pintar(`${barra(`<button class="btn-chico" data-ir="mapa">🗺️ Mapa</button>`)}
+      <section class="diploma">
+        <div class="diploma-heroes"><div class="spr s125" data-spr="zayler victory"></div><div class="spr s1" data-spr="kael attack"></div></div>
+        <p class="etiqueta">Diploma</p>
+        <h2>${esc(p.nick)} derrotó al Antiguo Régimen</h2>
+        <p>Completaste los tres mundos de ${esc(D.titulo)} con ${p.xp} XP.</p>
+        <table class="tabla"><tr><th>Mundo</th><th>Tema</th><th>Mejor batalla</th></tr>${filas}</table>
+        <p class="guia">Antes de la prueba: repite los jefes en que sacaste menos de 90 % y relee los apuntes de cada mundo.</p>
+      </section>`);
+    SFX.victoria();
+  };
+
+  /* ───────── Arranque ───────── */
+  document.body.insertAdjacentHTML('beforeend', `<div id="aviso" class="aviso" role="status" aria-live="polite"><div class="spr s075" data-spr="kael idle"></div><p class="aviso-txt"></p></div>`);
+  activarSprites(document.getElementById('aviso'));
+  document.getElementById('aviso').onclick = () => document.getElementById('aviso').classList.remove('ver');
+  if (S.actual && S.perfiles[S.actual]) IR.mapa(); else IR.inicio();
+})();

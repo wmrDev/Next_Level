@@ -97,6 +97,16 @@ const GUIDES_MANIFEST = [
     minutes: 45
   },
   {
+    id: 'historia-repaso-u3-juego',
+    subject: 'historia',
+    title: '🎮 Las Crónicas de la Razón: Ilustración, EE.UU. y Revolución Francesa',
+    genre: null,
+    track: 'unidad',
+    unit: 'Repaso · Unidad 3 · Prueba de Historia (guía-juego, 3 sesiones)',
+    file: 'historia/repaso-ilustracion-revoluciones/index.html',
+    minutes: 90
+  },
+  {
     id: 'ciencias-g1-cargas-electricas',
     subject: 'ciencias',
     title: 'Cargas eléctricas y electrostática',

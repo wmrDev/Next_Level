@@ -2,7 +2,7 @@
 
 > Documento de referencia técnica y de diseño. Objetivo: dejar registrado el estado actual del sitio (estructura, estilos, paletas y arquitectura de las guías) para poder auditarlo y priorizar mejoras a futuro.
 
-**Repositorio:** https://github.com/WaltherMoraRivera/Next_Level
+**Repositorio:** https://github.com/wmrDev/Next_Level
 **Hosting:** GitHub Pages (rama `main`, carpeta raíz `/`)
 **Última actualización de este documento:** La guía "Los 23 patrones de diseño (GoF)" (§6.8) se reestructuró para que cada patrón sea su propio bloque/página (31 bloques en total) en vez de compartir un bloque por categoría, y se agregó `DATA.catalogMenu` al motor — un botón fijo en el header (reemplaza el indicador de fase/minutos) que vuelve al menú del catálogo desde cualquier patrón. `shared/engine.js` bumped a `?v=10`; `shared/engine.css` sigue en `?v=10`; `shared/universidad-manifest.js` en `?v=5`.
 
@@ -375,6 +375,19 @@ A partir del material de cátedra del usuario (`TI2043-U1-M2.pdf`, Unidad 1 · M
 
 ---
 
+## 6.9 Guías-juego narradas (nuevo formato) — prototipo: Historia, repaso Unidad 3
+
+A partir de 2026-12, las guías nuevas de colegio pueden seguir el método de `JuegoTactico/manual_musica/metodo-manuales-interactivos.md` (contenido + minijuegos + narrador con sprites del juego del usuario), pensado para que los hermanos del usuario aprendan jugando. El primer prototipo es `historia/repaso-ilustracion-revoluciones/` («Las Crónicas de la Razón»): repaso para una prueba de alternativas sobre Ilustración, Independencia de EE.UU. y Revolución Francesa (OA 14, 15 y 18).
+
+- **No usa el motor común:** es una página propia (`index.html` con estilos + `contenido.js` con los datos + `juego.js` con el motor del juego). Se registra igual en `shared/guides-manifest.js` y al derrotar a los 3 jefes escribe `progreso_historia-repaso-u3-juego` para que el landing la marque como completada.
+- **Estructura:** 3 mundos (uno por tema y por sesión de ~30 min) con lecciones en «pergamino», minijuegos (`emparejar`, `ordenar`, `clasificar`) y un jefe por mundo (12 preguntas de alternativas, 4 vidas: se gana con ≥ 9/12). Apuntes por mundo, repaso de errores al final de cada batalla y diploma final.
+- **Jugadores:** perfiles «Gabrielzaurio» y «Dani777» (nick editable), con progreso y XP separados en `localStorage` (`historia-juego-u3:v1`).
+- **Arte:** solo arte propio del juego (sprites PixelLab de Zayler, Kael y enemigos; escenarios generados con IA por el usuario), copiado a `arte/` con `herramientas/preparar_arte.py`. Nada de paquetes de terceros que prohíban redistribuir, porque el repositorio es público. Sonido sintetizado con Web Audio.
+- **Lenguaje:** limpio. En la v2 (capa de humor de Kael) las groserías se reemplazan por expresiones como «El diabloh» o «El huezaso».
+- **Verificación de preguntas:** `node herramientas/verificar_preguntas.js` aplica las reglas de §8 (reparto, rachas y opción más larga). Investigación y fuentes en `INVESTIGACION.md`.
+
+---
+
 ## 7. Puntos de mejora — estado actualizado
 
 | # | Área | Estado |
@@ -409,6 +422,7 @@ Ambos fixes viven en el motor común, por lo que aplican a las 4 guías existent
 - Al modificar `shared/engine.css` o `engine.js` de forma visible, subir el número de versión en el query string (`?v=N`) de **todas** las guías existentes (ver §1) para evitar que el caché del navegador oculte el cambio.
 - **La alternativa correcta de cada pregunta de opción múltiple debe distribuirse de forma pareja entre A/B/C/D dentro de cada guía** (idealmente ~25% cada una, nunca una letra dominando). Antes de esta convención, guías completas llegaron a tener el 100% de sus respuestas correctas en la opción B — un patrón que un estudiante puede explotar sin leer el contenido. Al escribir una guía nueva, verificar la distribución con `grep -oE "c:[0-9]," data.js | sort | uniq -c` antes de darla por terminada.
 - **Además del conteo total, verificar que no haya rachas de 3 o más letras iguales seguidas en el orden de las preguntas** (ej. C-C-C o D-D-D), especialmente relevante en guías con muchas preguntas seguidas en un solo bloque `quiz` (como los exámenes de 40 preguntas, ver §6.7). Un conteo perfectamente parejo (10-10-10-10) igual puede esconder rachas detectables a simple vista si las preguntas se escriben en bloques temáticos. Verificar con un script que calcule la racha máxima consecutiva (ver ejemplo en el historial de la Guía 2 de Ingeniería de Software), no solo el conteo por letra.
+- **La alternativa correcta nunca debe ser la opción más larga (ni empatar como la más larga).** Una auditoría encontró que en 209 de 277 preguntas (75,5%) se podía acertar eligiendo la respuesta más desarrollada. Los distractores deben tener una extensión comparable o mayor. Solo se corrigieron las guías de Ingeniería de Software; por decisión del usuario las anteriores de colegio quedan como están, y la regla aplica a todo contenido nuevo.
 - Todo texto de feedback debe explicar *por qué*, citando la fuente — nunca un simple "✅/✘".
 - Las preguntas abiertas siempre incluyen una respuesta modelo revelable, nunca corrección automática rígida.
 - El vocabulario/glosario de una guía se refuerza **inmediatamente después** de la enseñanza (bloque `teach`), nunca al final.
