@@ -8,6 +8,11 @@
    carpeta con index.html + data.js (o su propio archivo, como
    en el caso de Inglés, que aún no usa el motor común).
 
+   Campo `formato: 'gaming'` (opcional): guía-juego narrada (ver
+   DOCUMENTACION_PROYECTO.md §6.9). Se muestra solo en la sección
+   «Guías Gaming» del landing, con `temas`, `sesiones`, `portada`
+   (imagen de fondo) y `sprite` ({src, cuadros}: tira animada).
+
    Campo `track`:
    - 'unidad'   → guía alineada a una unidad oficial del Programa
                   de Estudio MINEDUC vigente (ver Programas_de_estudio/).
@@ -99,12 +104,18 @@ const GUIDES_MANIFEST = [
   {
     id: 'historia-repaso-u3-juego',
     subject: 'historia',
-    title: '🎮 Las Crónicas de la Razón: Ilustración, EE.UU. y Revolución Francesa',
+    title: 'Las Crónicas de la Razón',
     genre: null,
     track: 'unidad',
-    unit: 'Repaso · Unidad 3 · Prueba de Historia (guía-juego, 3 sesiones)',
+    unit: 'Repaso · Unidad 3 · Prueba de Historia',
     file: 'historia/repaso-ilustracion-revoluciones/index.html',
-    minutes: 90
+    minutes: 90,
+    // Guía-juego: aparece solo en la sección «Guías Gaming» del landing, no en su materia.
+    formato: 'gaming',
+    temas: 'Ilustración · Independencia de EE.UU. · Revolución Francesa',
+    sesiones: 3,
+    portada: 'historia/repaso-ilustracion-revoluciones/arte/salas/grieta_caos.jpg',
+    sprite: { src: 'historia/repaso-ilustracion-revoluciones/arte/sprites/zayler_idle_der.png', cuadros: 4 }
   },
   {
     id: 'ciencias-g1-cargas-electricas',

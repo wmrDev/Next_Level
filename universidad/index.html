@@ -222,6 +222,28 @@ body{
   padding:1px 8px;border-radius:999px;
 }
 
+/* ── Ramos desplegables (uno abierto a la vez; igual que el landing raíz) ── */
+.cat-toggle{
+  all:unset;box-sizing:border-box;cursor:pointer;width:100%;
+  display:flex;align-items:center;gap:13px;border-radius:var(--radius-md);
+}
+.cat-toggle:focus-visible{outline:2px solid var(--focus-ring);outline-offset:4px;}
+.cat-toggle .cat-head{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.cat-toggle .cat-count{margin-bottom:0;align-self:flex-start;}
+.cat-chevron{
+  margin-left:auto;flex-shrink:0;width:32px;height:32px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-muted);
+  background:var(--bg-soft);border:1px solid var(--border-soft);
+  transition:transform .25s ease,color .2s ease;
+}
+.cat-chevron svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.cat-card.abierta .cat-chevron{transform:rotate(180deg);color:var(--cat-color);}
+.cat-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease;}
+.cat-body>div{overflow:hidden;min-height:0;}
+.cat-card.abierta .cat-body{grid-template-rows:1fr;}
+.cat-card.abierta .guide-list{padding-top:16px;}
+.grid{align-items:start;}
+
 /* ── Gamificación ligera (resumen global, ver Parte 11) ── */
 .stats-row{
   display:flex;flex-wrap:wrap;gap:9px;justify-content:center;
@@ -245,7 +267,7 @@ body{
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce){
   .cat-card{animation:none;opacity:1;transform:none;}
-  .cat-card,.cat-icon,.guide-link,.g-arrow{transition:none;}
+  .cat-card,.cat-icon,.guide-link,.g-arrow,.cat-body,.cat-chevron{transition:none;}
 }
 
 /* ── Responsive ── */
@@ -281,7 +303,7 @@ body{
   </div>
   <div class="hero-eyebrow">🎓 Guías de estudio universitarias</div>
   <h1>Portal <span class="accent">Universidad</span></h1>
-  <p>Selecciona un ramo para ver las guías interactivas disponibles. Mismo formato que las guías escolares: quiz, vocabulario y actividades dinámicas.</p>
+  <p>Abre un ramo para ver las guías interactivas disponibles. Mismo formato que las guías escolares: quiz, vocabulario y actividades dinámicas.</p>
   <div class="stats-row" id="statsRow"></div>
 </div>
 
@@ -328,6 +350,9 @@ function guideLink(g){
   </a>`;
 }
 
+const CHEVRON_SVG = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+const ABIERTA_KEY = 'portal-universidad:ramo-abierto';
+
 function renderGrid(){
   const grid = document.getElementById('grid');
   grid.innerHTML = COURSES.map((s,i)=>{
@@ -338,15 +363,31 @@ function renderGrid(){
       ? `<div class="guide-list">${guides.map(guideLink).join('')}</div>`
       : `<div class="guide-list"><div class="empty-cat">Aún no hay guías en este ramo</div></div>`;
     return `
-    <div class="cat-card" style="--cat-color:${s.color};--delay:${i*60}ms;">
-      <div class="cat-top">
-        <div class="cat-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${s.icon}</svg></div>
-        <div class="cat-name">${s.name}</div>
-      </div>
-      <div class="cat-count">${countLabel}</div>
-      ${body}
+    <div class="cat-card" data-materia="${s.key}" style="--cat-color:${s.color};--delay:${i*60}ms;">
+      <button class="cat-toggle" type="button" aria-expanded="false" aria-controls="lista-${s.key}">
+        <span class="cat-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${s.icon}</svg></span>
+        <span class="cat-head"><span class="cat-name">${s.name}</span><span class="cat-count">${countLabel}</span></span>
+        <span class="cat-chevron" aria-hidden="true">${CHEVRON_SVG}</span>
+      </button>
+      <div class="cat-body" id="lista-${s.key}"><div>${body}</div></div>
     </div>`;
   }).join('');
+
+  // Acordeón: un ramo abierto a la vez; se recuerda el último abierto en este navegador.
+  const cards = [...grid.querySelectorAll('.cat-card')];
+  const fijar = (card, abrir) => {
+    card.classList.toggle('abierta', abrir);
+    card.querySelector('.cat-toggle').setAttribute('aria-expanded', abrir);
+    card.querySelector('.cat-body').inert = !abrir;
+  };
+  let guardada = null;
+  try{ guardada = localStorage.getItem(ABIERTA_KEY); }catch(e){}
+  cards.forEach(c=>fijar(c, c.dataset.materia===guardada));
+  cards.forEach(c=>c.querySelector('.cat-toggle').addEventListener('click',()=>{
+    const abrir = !c.classList.contains('abierta');
+    cards.forEach(o=>fijar(o, o===c && abrir));
+    try{ abrir ? localStorage.setItem(ABIERTA_KEY, c.dataset.materia) : localStorage.removeItem(ABIERTA_KEY); }catch(e){}
+  }));
 }
 
 function renderStats(){

@@ -116,6 +116,8 @@ Iconos SVG inline estilo **Lucide** (stroke `2px`, `round`, viewBox `24×24`). I
 ### 2.5 Landing data-driven (`shared/guides-manifest.js`)
 El landing ya **no tiene las tarjetas hardcodeadas**. `index.html` carga `shared/guides-manifest.js` — un array `[{id, subject, title, genre, file, minutes}]` — y renderiza las 5 tarjetas de materia dinámicamente vía JS (`renderGrid()`), filtrando el manifest por `subject`. Agregar una guía nueva es: crear su carpeta (`index.html` + `data.js`) y agregar una entrada al manifest. El landing nunca más necesita editarse a mano para esto.
 
+**Materias desplegables y sección «Guías Gaming» (2026-12):** cada tarjeta de materia es un acordeón (botón con `aria-expanded`): todas parten cerradas, solo una queda abierta a la vez y la última abierta se recuerda en `localStorage` (`portal-colegio:materia-abierta`; en Universidad, `portal-universidad:ramo-abierto`, mismo comportamiento). Las guías con `formato: 'gaming'` en el manifest (ver §6.9) no aparecen en su materia: se muestran en una sección propia «🎮 Guías Gaming» sobre las materias, como tarjetas con portada (`portada`), sprite animado (`sprite: {src, cuadros}`), materia, `temas`, `sesiones` y botón «Jugar ▶».
+
 ### 2.6 Progreso y gamificación en el landing
 El landing lee `localStorage` (claves `progreso_<id>`, escritas por el motor al completar una guía — ver §3.5) para:
 - Mostrar un chip `✓ NN%` junto a cada guía ya completada.
