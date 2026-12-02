@@ -9,6 +9,8 @@ PERSONAJES = {
     "zayler": ["idle", "victory", "cast", "jump", "walk_der",
                "idle_der", "attack_der", "hit_der", "death_der", "cast_der"],
     "kael": ["idle", "attack", "cast", "hit", "walk"],
+    "renn": ["idle", "attack", "cast"],
+    "karrgh": ["idle", "attack", "cast"],
     "merodeador_fenrik": ["idle", "attack", "hit", "death"],
     "ratero_kitsara": ["idle", "attack", "hit", "death"],
     "vastago_pyrakkan_elite": ["idle", "attack", "hit", "death"],

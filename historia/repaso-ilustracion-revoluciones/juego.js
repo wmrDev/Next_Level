@@ -81,11 +81,17 @@
   const FR = {
     zayler: { idle: 4, victory: 7, cast: 8, jump: 4, walk_der: 8, idle_der: 4, attack_der: 8, hit_der: 6, death_der: 7, cast_der: 8 },
     kael: { idle: 4, attack: 6, cast: 6, hit: 6, walk: 8 },
+    renn: { idle: 4, attack: 8, cast: 6 },
+    karrgh: { idle: 4, attack: 8, cast: 6 },
     merodeador_fenrik: { idle: 4, attack: 7, hit: 6, death: 8 },
     ratero_kitsara: { idle: 4, attack: 8, hit: 6, death: 8 },
     vastago_pyrakkan_elite: { idle: 4, attack: 8, hit: 6, death: 8 }
   };
-  const PX = { kael: 96 };
+  // Ancho de cuadro en pantalla. Los cuadros de 96 px (Kael, Renn, Karrgh) se amplían ×1,43
+  // porque su personaje mide ~60 px dentro del cuadro y el de Zayler y los enemigos ~86 px dentro
+  // de 144: así todos quedan a la misma altura aparente (medido sobre la silueta de cada tira).
+  const PX = { kael: 137, renn: 137, karrgh: 137 };
+  const V = D.voz;
   function anim(el, who, name, opts = {}) {
     if (!el) return;
     const f = FR[who][name];
@@ -120,12 +126,13 @@
       <a class="btn-chico" href="../../index.html" title="Volver al portal NextLevel">🏠 Portal</a>
       <div class="barra-titulo">${esc(D.titulo)}</div>
       ${extra}
-      ${p ? `<button class="chip" data-ir="inicio" title="Cambiar de jugador">🎮 ${esc(p.nick)}</button>
+      ${p ? `<button class="chip" data-ir="inicio" data-arg="saltar" title="Cambiar de jugador">🎮 ${esc(p.nick)}</button>
       <span class="chip xp" title="Experiencia"><img src="arte/iconos/orbes_del_alba.png" alt="">${p.xp} XP</span>` : ''}
       <button class="btn-chico" id="btn-mute" aria-pressed="${S.mute}" title="Sonido">${S.mute ? '🔇' : '🔊'}</button>
     </header>`;
   }
   function pintar(html) {
+    const av = $('#aviso'); if (av) av.classList.remove('ver'); // el aviso anterior no sigue en la pantalla nueva
     app.innerHTML = html;
     window.scrollTo(0, 0);
     activarSprites();
@@ -152,7 +159,7 @@
   /* ═════════════ PANTALLAS ═════════════ */
   const IR = {};
 
-  IR.inicio = function () {
+  IR.inicio = function (saltarIntro) {
     const cards = D.jugadores.map(j => {
       const p = S.perfiles[j.id], jefes = D.mundos.filter(m => (p.jefes[m.id] || {}).ganado).length;
       return `<div class="jugador">
@@ -162,26 +169,69 @@
         <button class="btn" data-jugar="${j.id}">Jugar como ${esc(p.nick)}</button>
       </div>`;
     }).join('');
+    const volvio = D.jugadores.some(j => S.perfiles[j.id].xp > 0);
+    const lineas = V.intro.slice();
+    if (volvio) lineas.splice(0, 1, ['kael', rnd(V.regreso)]);
     pintar(`${barra()}
-      <section class="portada" style="background-image:linear-gradient(90deg,rgba(8,9,14,.92),rgba(8,9,14,.55)),url(arte/fondo_titulo_supervivencia.jpg)">
+      <section class="portada" style="background-image:linear-gradient(90deg,rgba(8,9,14,.94),rgba(8,9,14,.6) 60%,rgba(8,9,14,.2)),url(arte/fondo_titulo_supervivencia.jpg)">
         <div class="portada-txt">
           <p class="etiqueta">Historia · 8° básico · Repaso para la prueba</p>
           <h1>${esc(D.titulo)}</h1>
           <p class="portada-sub">${esc(D.subtitulo)}</p>
           <p>3 mundos, 3 jefes y 3 sesiones de unos 30 minutos. Para vencer a cada jefe necesitas responder bien al menos 9 de 12 preguntas.</p>
         </div>
-        <div class="portada-heroes"><div class="spr s1" data-spr="kael idle"></div><div class="spr s125" data-spr="zayler idle"></div></div>
       </section>
-      <h2 class="sec">¿Quién juega?</h2>
-      <div class="jugadores">${cards}</div>
+      <section class="escena" style="background-image:url(arte/salas/descanso.jpg)">
+        <div class="escena-par">
+          <div class="who" id="w-kael"><div class="spr s125 ambient" id="s-kael"></div><span class="placa" style="--pc:#B68CF0">Kael</span></div>
+          <div class="who" id="w-zayler"><div class="spr s125 flip ambient" id="s-zayler"></div><span class="placa" style="--pc:#E8C66A">Zayler</span></div>
+        </div>
+      </section>
+      <div class="charla" aria-live="polite">
+        <p class="charla-quien"></p><p class="charla-txt"></p>
+        <div class="charla-btns"><span class="charla-n"></span>
+          <button class="btn-chico" id="saltar">Saltar intro ⏭</button>
+          <button class="btn" id="sigue">Siguiente ▶</button></div>
+      </div>
+      <div id="quien" hidden>
+        <h2 class="sec">¿Quién juega esta vez?</h2>
+        <div class="jugadores">${cards}</div>
+      </div>
       ${puedeGuardar ? '' : '<p class="alerta">⚠️ Este navegador no deja guardar el progreso: se perderá al cerrar la página.</p>'}`);
+    const sk = $('#s-kael'), sz = $('#s-zayler');
+    anim(sk, 'kael', 'idle'); anim(sz, 'zayler', 'idle_der');
+    const NOM = { kael: ['Kael', '#B68CF0'], zayler: ['Zayler', '#E8C66A'] };
+    let n = 0;
+    const mostrarLinea = () => {
+      const [who, txt] = lineas[n];
+      $('.charla-quien').textContent = NOM[who][0]; $('.charla-quien').style.color = NOM[who][1];
+      $('.charla-txt').textContent = txt;
+      $('.charla-n').textContent = `${n + 1}/${lineas.length}`;
+      $('#w-kael').classList.toggle('habla', who === 'kael'); $('#w-zayler').classList.toggle('habla', who === 'zayler');
+      if (who === 'kael') anim(sk, 'kael', n === lineas.length - 1 ? 'attack' : 'cast', { once: true });
+      else anim(sz, 'zayler', 'cast_der', { once: true });
+      const w = $(who === 'kael' ? '#w-kael' : '#w-zayler'); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump');
+      $('#sigue').textContent = n === lineas.length - 1 ? '¡Elegir jugador! ▶' : 'Siguiente ▶';
+    };
+    const terminar = () => {
+      $('.charla-txt').textContent = lineas[lineas.length - 1][1];
+      $('.charla-quien').textContent = 'Kael'; $('.charla-quien').style.color = NOM.kael[1];
+      $('#w-kael').classList.add('habla'); $('#w-zayler').classList.remove('habla');
+      $('.charla-btns').remove();
+      $('#quien').hidden = false; $('#quien').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const b = $('[data-jugar]'); if (b) b.focus({ preventScroll: true });
+    };
+    mostrarLinea();
+    if (saltarIntro) { terminar(); window.scrollTo(0, 0); }
+    $('#sigue') && ($('#sigue').onclick = () => { SFX.clic(); if (n < lineas.length - 1) { n++; mostrarLinea(); } else terminar(); });
+    $('#saltar') && ($('#saltar').onclick = () => { SFX.clic(); terminar(); });
     $$('[data-jugar]').forEach(b => b.onclick = () => { S.actual = b.dataset.jugar; guardar(); SFX.nivel(); IR.mapa(); });
     $$('[data-editar]').forEach(b => b.onclick = () => {
       const id = b.dataset.editar, box = b.closest('.jugador'), cab = $('.jugador-cab', box);
       cab.innerHTML = `<input class="nick-input" maxlength="20" aria-label="Nuevo nick" value="${esc(S.perfiles[id].nick)}"><button class="btn-chico">Guardar</button>`;
       const inp = $('input', cab); inp.focus(); inp.select();
-      const ok = () => { const v = inp.value.trim(); if (v) S.perfiles[id].nick = v.slice(0, 20); guardar(); IR.inicio(); };
-      $('button', cab).onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') IR.inicio(); };
+      const ok = () => { const v = inp.value.trim(); if (v) S.perfiles[id].nick = v.slice(0, 20); guardar(); IR.inicio(true); };
+      $('button', cab).onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') IR.inicio(true); };
     });
   };
 
@@ -222,8 +272,12 @@
       <section class="escenario" style="background-image:url(arte/salas/${m.sala}.jpg)">
         <div class="escenario-rotulo" style="--mc:${m.color}">Mundo ${w + 1} · ${esc(m.nombre)}</div>
       </section>
-      <div class="dialogo"><div class="spr s1 ambient" data-spr="kael idle"></div>
+      <div class="dialogo"><div class="spr s075 ambient" data-spr="kael idle"></div>
         <div class="burbuja"><b>Kael</b><p>${esc(m.intro)}</p></div></div>
+      <div class="dialogo invitado"><div class="burbuja der"><b style="color:${m.invitado.color}">${esc(m.invitado.nombre)} · profesor invitado</b><p>${esc(m.invitado.saludo)}</p></div>
+        <div class="spr s075 ambient flip" data-spr="${m.invitado.who} ${m.invitado.anim}"></div></div>
+      <div class="dialogo"><div class="spr s075 ambient" data-spr="kael idle"></div>
+        <div class="burbuja"><b>Kael</b><p>${esc(m.invitado.kael)}</p></div></div>
       <div class="fila-btn"><button class="btn sec-btn" id="btn-apuntes">📒 Apuntes del mundo</button></div>
       <ol class="etapas">${lista}</ol>`);
     $('#btn-apuntes').onclick = () => { SFX.clic(); apuntes(m); };
@@ -269,6 +323,7 @@
       const n = e.paginas.length;
       pintar(`${cabEtapa(w, i, e)}
         <div class="puntos" aria-label="Página ${pag + 1} de ${n}">${e.paginas.map((_, k) => `<span class="${k === pag ? 'act' : k < pag ? 'vis' : ''}"></span>`).join('')}</div>
+        ${pag === 0 && e.kael ? `<div class="dialogo"><div class="spr s075 ambient" data-spr="kael idle"></div><div class="burbuja"><b>Kael</b><p>${esc(e.kael)}</p></div></div>` : ''}
         <article class="pergamino">${e.paginas[pag]}</article>
         <div class="fila-btn nav">
           <button class="btn sec-btn" id="ant" ${pag === 0 ? 'disabled' : ''}>◀ Anterior</button>
@@ -281,7 +336,7 @@
         $('.nav').remove();
         $('#fin').innerHTML = cierre(w, i, 20, 'Lección completada. Si algo no quedó claro, vuelve a leerla o revisa los apuntes del mundo.');
         enlazarSig(w, i);
-        say(rnd(['Lección guardada. Siguiente.', 'Bien. Esto va a salir en la prueba, créeme.', 'Leído y archivado. Sigamos.']), 'attack');
+        say(rnd(V.leccion), 'attack');
       };
     };
     dib();
@@ -304,7 +359,7 @@
         sel = null; hechos++; $('.estado').textContent = `✓ Par correcto (${hechos}/${e.pares.length})`;
         if (hechos === e.pares.length) {
           $('#fin').innerHTML = cierre(w, i, Math.max(10, 30 - err * 5), err ? `Completado con ${err} error(es).` : '¡Perfecto, sin errores!');
-          enlazarSig(w, i); say(err ? 'Listo. Algunos tropiezos, pero listo.' : 'Sin un solo error. Me caes bien.', 'attack');
+          enlazarSig(w, i); say(rnd(err ? V.conErrores : V.perfecto), 'attack');
         }
       } else {
         SFX.mal(); err++; b.classList.add('mal'); setTimeout(() => b.classList.remove('mal'), 500);
@@ -329,7 +384,7 @@
         sig++; $('.estado').textContent = `✓ Correcto (${sig}/${e.items.length})`;
         if (sig === e.items.length) {
           $('#fin').innerHTML = cierre(w, i, Math.max(10, 30 - err * 3), err ? `Línea completa con ${err} error(es). Repasa las fechas que te costaron.` : '¡Línea perfecta!');
-          enlazarSig(w, i); say('Cronología lista. Las fechas son la mitad de la prueba.', 'attack');
+          enlazarSig(w, i); say(err ? rnd(V.conErrores) : 'Cronología perfecta. Las fechas son la mitad de la prueba.', 'attack');
         }
       } else {
         SFX.mal(); err++; b.classList.add('mal'); setTimeout(() => b.classList.remove('mal'), 500);
@@ -362,7 +417,7 @@
     const fin = () => {
       $('.clasificar').innerHTML = `<p class="guia">${items.length - err} de ${items.length} bien clasificadas.</p>`;
       $('#fin').innerHTML = cierre(w, i, Math.max(10, 30 - err * 4), err ? 'Revisa las que fallaste en los apuntes del mundo.' : '¡Todas correctas!');
-      enlazarSig(w, i); say(err ? 'Hecho. Repasa las que fallaste.' : 'Todas correctas. Así se hace.', 'attack');
+      enlazarSig(w, i); say(rnd(err ? V.conErrores : V.perfecto), 'attack');
     };
     dib();
   }
@@ -375,8 +430,10 @@
         <div class="arena-luchador"><div class="spr s125" data-spr="zayler idle_der"></div></div>
         <div class="arena-luchador jefe-lado"><div class="spr s125 flip" data-spr="${J.sprite} idle"></div></div>
       </section>
-      <div class="dialogo"><div class="spr s1" data-spr="kael idle"></div>
-        <div class="burbuja"><b>${esc(J.nombre)}</b><p>${esc(J.entrada)}</p></div></div>
+      <div class="dialogo invitado"><div class="burbuja der"><b style="color:#F07A6A">${esc(J.nombre)}</b><p>${esc(J.entrada)}</p></div>
+        <div class="spr s075 flip ambient" data-spr="${J.sprite} idle"></div></div>
+      <div class="dialogo"><div class="spr s075 ambient" data-spr="kael idle"></div>
+        <div class="burbuja"><b>Kael</b><p>${esc(J.kael)}</p></div></div>
       <ul class="reglas"><li>${Q.length} preguntas de alternativas, sin pistas, como en la prueba.</li>
         <li>Tienes ${VID} vidas: cada error cuesta una. Con ${VID} errores pierdes y puedes reintentar.</li>
         <li>Para ganar necesitas al menos ${Q.length - VID + 1} respuestas correctas.</li></ul>
@@ -394,9 +451,10 @@
           <div class="hud-lado der"><span class="hud-nombre">${esc(J.nombre)}</span><span class="hp"><span></span></span></div>
         </div>
         <div class="arena-luchador"><div class="spr s125" id="heroe"></div></div>
-        <div class="arena-luchador jefe-lado"><div class="spr s125 flip" id="villano"></div></div>
+        <div class="arena-luchador jefe-lado"><p class="globo" hidden></p><div class="spr s125 flip" id="villano"></div></div>
       </section>
       <div class="pregunta" aria-live="polite"></div>`);
+    const globo = (txt) => { const g = $('.globo'); if (!g) return; g.textContent = txt; g.hidden = false; clearTimeout(globo.t); globo.t = setTimeout(() => { const x = $('.globo'); if (x) x.hidden = true; }, 3200); };
     const heroe = $('#heroe'), villano = $('#villano');
     anim(heroe, 'zayler', 'idle_der'); anim(villano, J.sprite, 'idle');
     const hud = () => {
@@ -413,17 +471,19 @@
       $$('.opcion').forEach(b => b.onclick = () => responder(+b.dataset.k));
     };
     const responder = k => {
-      const p = Q[q], ok = k === p.c;
+      const p = Q[q], ok = k === p.c; let burla = '';
       $$('.opcion').forEach(b => { b.disabled = true; const x = +b.dataset.k; if (x === p.c) b.classList.add('ok'); else if (x === k) b.classList.add('mal'); });
       if (ok) {
         bien++; SFX.ok(); anim(heroe, 'zayler', 'attack_der', { once: true });
         setTimeout(() => { SFX.golpe(); anim(villano, J.sprite, 'hit', { once: true }); hud(); }, 380);
       } else {
-        vidas--; fallos.push({ p, k }); SFX.mal(); anim(villano, J.sprite, 'attack', { once: true });
+        vidas--; fallos.push({ p, k }); SFX.mal(); anim(villano, J.sprite, 'attack', { once: true }); burla = rnd(J.burlas); globo(burla);
         setTimeout(() => { SFX.golpe(); anim(heroe, 'zayler', 'hit_der', { once: true }); hud(); }, 420);
       }
       const ultimo = q === Q.length - 1 || vidas === 0;
       $('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-mal'}"><b>${ok ? '✅ ¡Correcto!' : `❌ La correcta era la ${L[p.c]}.`}</b> ${esc(p.por)}</div>
+        ${burla ? `<p class="kael-dice jefe-dice"><b>${esc(J.nombre)}:</b> «${esc(burla)}»</p>` : ''}
+        <p class="kael-dice"><b>Kael:</b> ${esc(rnd(ok ? V.bien : V.mal))}</p>
         <div class="centro"><button class="btn" id="cont">${ultimo ? 'Ver resultado' : 'Siguiente pregunta ▶'}</button></div>`;
       $('#cont').focus({ preventScroll: true });
       $('.feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -439,13 +499,16 @@
         const prev = P().jefes[m.id] || { mejor: 0 };
         P().jefes[m.id] = { ganado: true, mejor: Math.max(prev.mejor || 0, pct) };
         const g = completar(m, i, 50 + bien * 10); registrarPortal();
-        txt = `<h3>🏆 ¡${esc(J.nombre)} derrotado!</h3><p class="res-xp">+${g} XP</p><p>${bien} de ${Q.length} correctas (${pct} %).</p>`;
-        say(w === D.mundos.length - 1 ? `¡El Antiguo Régimen cayó! Bien jugado, ${P().nick}.` : `¡Jefe derrotado! El mundo ${w + 2} está abierto.`, 'attack');
+        const inv = m.invitado;
+        txt = `<h3>🏆 ¡${esc(J.nombre)} derrotado!</h3><p class="res-xp">+${g} XP</p><p>${bien} de ${Q.length} correctas (${pct} %).</p>
+          <div class="dialogo invitado"><div class="burbuja der"><b style="color:${inv.color}">${esc(inv.nombre)}</b><p>${esc(inv.victoria)}</p></div>
+          <div class="spr s075 flip" id="inv-fin"></div></div>`;
+        say(w === D.mundos.length - 1 ? `¡El Antiguo Régimen cayó! Bien jugado, ${P().nick}.` : `¡Jefe derrotado, ${P().nick}! El mundo ${w + 2} está abierto.`, 'attack');
       } else {
         SFX.derrota(); anim(heroe, 'zayler', 'death_der', { once: true, hold: true }); anim(villano, J.sprite, 'attack', { once: true });
         P().xp += bien * 5; guardar();
         txt = `<h3>💀 Te quedaste sin vidas</h3><p>Llegaste a la pregunta ${resp} de ${Q.length} con ${bien} correctas. Repasa tus errores y vuelve a intentarlo: las preguntas son las mismas.</p>`;
-        say('Caíste. Lee los errores de abajo y vuelve a intentarlo.', 'hit');
+        say(rnd(V.derrota), 'hit');
       }
       $('.pregunta').innerHTML = `<div class="resultado">${txt}
         <div class="fila-btn">${gano ? (w + 1 < D.mundos.length ? `<button class="btn" data-ir="mundo" data-arg="${w + 1}">Ir al mundo ${w + 2} ▶</button>` : `<button class="btn" data-ir="final">🏆 Ver diploma</button>`) : `<button class="btn" id="otra">↻ Reintentar</button>`}
@@ -454,6 +517,7 @@
       $$('[data-ir]', $('.pregunta')).forEach(x => x.onclick = () => { SFX.clic(); IR[x.dataset.ir](x.dataset.arg); });
       const o = $('#otra'); if (o) o.onclick = () => { SFX.nivel(); batalla(w, i, e); };
       $('#ap').onclick = () => apuntes(m);
+      const fi = $('#inv-fin'); if (fi) anim(fi, m.invitado.who, m.invitado.who === 'zayler' ? 'victory' : 'attack', { once: true });
       const vx = $('.barra .xp'); if (vx) vx.innerHTML = `<img src="arte/iconos/orbes_del_alba.png" alt="">${P().xp} XP`;
     };
     mostrar();
@@ -465,10 +529,11 @@
     const filas = D.mundos.map(m => `<tr><td>${esc(m.nombre)}</td><td>${esc(m.tema)}</td><td>${(p.jefes[m.id] || {}).mejor || 0} %</td></tr>`).join('');
     pintar(`${barra(`<button class="btn-chico" data-ir="mapa">🗺️ Mapa</button>`)}
       <section class="diploma">
-        <div class="diploma-heroes"><div class="spr s125" data-spr="zayler victory"></div><div class="spr s1" data-spr="kael attack"></div></div>
+        <div class="diploma-heroes"><div class="spr s1" data-spr="renn idle"></div><div class="spr s1" data-spr="zayler victory"></div><div class="spr s1 flip" data-spr="kael idle"></div><div class="spr s1 flip" data-spr="karrgh idle"></div></div>
         <p class="etiqueta">Diploma</p>
         <h2>${esc(p.nick)} derrotó al Antiguo Régimen</h2>
         <p>Completaste los tres mundos de ${esc(D.titulo)} con ${p.xp} XP.</p>
+        <div class="dialogo"><div class="burbuja"><b>Kael</b><p>${esc(V.diploma)}</p></div></div>
         <table class="tabla"><tr><th>Mundo</th><th>Tema</th><th>Mejor batalla</th></tr>${filas}</table>
         <p class="guia">Antes de la prueba: repite los jefes en que sacaste menos de 90 % y relee los apuntes de cada mundo.</p>
       </section>`);
@@ -479,5 +544,5 @@
   document.body.insertAdjacentHTML('beforeend', `<div id="aviso" class="aviso" role="status" aria-live="polite"><div class="spr s075" data-spr="kael idle"></div><p class="aviso-txt"></p></div>`);
   activarSprites(document.getElementById('aviso'));
   document.getElementById('aviso').onclick = () => document.getElementById('aviso').classList.remove('ver');
-  if (S.actual && S.perfiles[S.actual]) IR.mapa(); else IR.inicio();
+  IR.inicio(); // siempre da la bienvenida y pregunta quién juega esta vez
 })();

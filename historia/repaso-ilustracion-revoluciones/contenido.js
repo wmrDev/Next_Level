@@ -26,9 +26,13 @@ const JUEGO = {
     tema: 'La Ilustración',
     sala: 'mercader',
     color: '#E0B04A',
+    invitado: { who: 'zayler', anim: 'idle_der', nombre: 'Zayler, Inquisidor del Alba', color: '#E8C66A',
+      saludo: 'Soy Zayler, Inquisidor del Alba. La luz es mi arma, y en este mundo verás cómo unos pensadores iluminaron siglos de oscuridad con la razón.',
+      kael: 'Traducción: lee con atención, que cuando habla de «la luz» ya no para. Y tiene razón, por desgracia.',
+      victoria: 'La razón vence a la tiranía. Bien hecho, aprendiz: el siguiente mundo te espera.' },
     intro: 'Primer mundo: la Ilustración. Aquí se juntaron las ideas que derribaron reyes. Lee, practica y después enfrenta al Rey Absoluto.',
     etapas: [
-      { tipo: 'leccion', titulo: 'El mundo antes de las luces: el Antiguo Régimen', min: 4, paginas: [
+      { tipo: 'leccion', titulo: 'El mundo antes de las luces: el Antiguo Régimen', kael: 'Antes de las revoluciones, el rey hacía lo que quería. Como un jefe de videojuego sin barra de vida. ¡El diabloh!', min: 4, paginas: [
 `<h3>¿Cómo era Europa antes de la Ilustración?</h3>
 <p>Entre los siglos XVI y XVIII, casi toda Europa vivía bajo el <b>Antiguo Régimen</b>: el sistema político, social y económico que existía <b>antes de las revoluciones</b>. Tenía tres pilares:</p>
 <div class="trio">
@@ -56,7 +60,7 @@ const JUEGO = {
 <div class="dato">En la prueba, al leer una fuente pregúntate siempre: <b>¿quién la escribió, cuándo y qué está criticando o defendiendo?</b></div>`
       ]},
 
-      { tipo: 'leccion', titulo: '¿Qué fue la Ilustración?', min: 4, paginas: [
+      { tipo: 'leccion', titulo: '¿Qué fue la Ilustración?', kael: 'Unos señores con peluca decidieron pensar por su cuenta. En el siglo XVIII eso era casi un delito.', min: 4, paginas: [
 `<h3>El Siglo de las Luces</h3>
 <p>La <b>Ilustración</b> fue un <b>movimiento intelectual del siglo XVIII</b> que confiaba en la <b>razón</b> para entender el mundo y mejorar la sociedad. Se le llama <b>«Siglo de las Luces»</b> porque sus pensadores querían <b>iluminar con la razón</b> la «oscuridad» de la ignorancia, la superstición y el fanatismo.</p>
 <p>Nació sobre todo en <b>Inglaterra y Francia</b> y se extendió por Europa y América.</p>
@@ -88,7 +92,7 @@ const JUEGO = {
 <div class="dato">Muchos de estos libros fueron <b>censurados o prohibidos</b> por los reyes y la Iglesia: las ideas ilustradas amenazaban la base del poder absoluto.</div>`
       ]},
 
-      { tipo: 'leccion', titulo: 'Las grandes ideas ilustradas', min: 4, paginas: [
+      { tipo: 'leccion', titulo: 'Las grandes ideas ilustradas', kael: 'Cuatro ideas, como cuatro cartas de poder. Se repiten en todo el juego… y en la prueba.', min: 4, paginas: [
 `<h3>Las cuatro ideas del temario</h3>
 <div class="cartas">
   <div><b>🧠 Razón</b><span>Guía para conocer el mundo y organizar la sociedad, por sobre la tradición.</span></div>
@@ -115,7 +119,7 @@ const JUEGO = {
 <div class="dato">A esto el programa lo llama <b>continuidad</b>: algo del pasado que sigue presente hoy.</div>`
       ]},
 
-      { tipo: 'leccion', titulo: 'Los cuatro grandes pensadores', min: 5, paginas: [
+      { tipo: 'leccion', titulo: 'Los cuatro grandes pensadores', kael: 'Esta tabla vale oro. Apréndela y el Rey Absoluto pierde media vida antes de empezar.', min: 5, paginas: [
 `<h3>Tabla de estudio: ¡apréndela!</h3>
 <table class="tabla">
 <tr><th>Pensador</th><th>Obra clave</th><th>Idea central</th></tr>
@@ -168,7 +172,9 @@ const JUEGO = {
 
       { tipo: 'jefe', titulo: 'Jefe: El Rey Absoluto', min: 8,
         jefe: { nombre: 'El Rey Absoluto', sprite: 'merodeador_fenrik', sala: 'descanso',
-          entrada: '«¡El Estado soy yo y mis privilegios no se discuten!» Derrótalo con ideas: cada respuesta correcta es un golpe de razón.' },
+          entrada: '«¡Mi poder viene de Dios y no se discute!» Derrótalo con ideas: cada respuesta correcta es un golpe de razón.',
+          kael: 'Sí, el Rey Absoluto tiene cara de lobo. Nos tocó el disfraz que había en bodega. No preguntes.',
+          burlas: ['¡Ja! Mi derecho divino es más fuerte que tu respuesta.', '¿Ves? Sin razón, el rey siempre gana.', 'Eso no lo aprobaría ni mi ministro más despistado.', '¡Censurado! Esa respuesta va a la lista de libros prohibidos.'] },
         preguntas: [
           { q: '¿Qué característica definía al absolutismo del Antiguo Régimen?',
             o: ['El poder se repartía entre un parlamento elegido y tribunales independientes',
@@ -262,9 +268,13 @@ const JUEGO = {
     tema: 'La Independencia de Estados Unidos',
     sala: 'campamento_abandonado',
     color: '#5AA0E0',
+    invitado: { who: 'renn', anim: 'idle', nombre: 'Renn, el muro', color: '#D49A6A',
+      saludo: 'Renn. Resistir. Como los colonos.',
+      kael: 'Renn habla poco. Lo que quiso decir: unas colonias aguantaron impuestos injustos hasta que dijeron basta… y ganaron. Él lo entiende: es un muro.',
+      victoria: 'Resististe. Ganaste. Bien.' },
     intro: 'Segundo mundo: las ideas ilustradas cruzan el Atlántico. Unos colonos dicen «basta» a los impuestos de un rey lejano. Al final te espera el Recaudador de la Corona.',
     etapas: [
-      { tipo: 'leccion', titulo: 'Las trece colonias y sus causas', min: 5, paginas: [
+      { tipo: 'leccion', titulo: 'Las trece colonias y sus causas', kael: 'Gran Bretaña gastó de más en una guerra y quiso que otros pagaran la cuenta. ¡Qué huezaso!', min: 5, paginas: [
 `<h3>¿Quiénes eran las trece colonias?</h3>
 <p>Eran <b>trece colonias británicas</b> en la <b>costa atlántica de América del Norte</b> (entre ellas Massachusetts, Nueva York, Pensilvania y Virginia). Dependían de la <b>corona británica</b>, pero cada una tenía su <b>asamblea local</b> y estaba acostumbrada a resolver sus propios asuntos.</p>
 <div class="dato">Diferencia con Francia: los colonos se rebelarán contra un poder <b>externo</b> (Gran Bretaña), no contra su propio rey dentro del país.</div>`,
@@ -296,7 +306,7 @@ const JUEGO = {
 </table>`
       ]},
 
-      { tipo: 'leccion', titulo: 'La Declaración de Independencia (1776)', min: 4, paginas: [
+      { tipo: 'leccion', titulo: 'La Declaración de Independencia (1776)', kael: '4 de julio de 1776. Grábatelo: es de las fechas que más se preguntan.', min: 4, paginas: [
 `<h3>El 4 de julio de 1776</h3>
 <p>Ya iniciada la guerra (1775), el <b>Segundo Congreso Continental</b> aprobó la <b>Declaración de Independencia</b> el <b>4 de julio de 1776</b>. Su principal redactor fue <b>Thomas Jefferson</b>.</p>
 <p>Con ella, las colonias se declararon <b>Estados libres e independientes</b> de Gran Bretaña. Por eso el 4 de julio es el día nacional de Estados Unidos.</p>`,
@@ -314,7 +324,7 @@ const JUEGO = {
 <p>Por eso se dice que la independencia de EE.UU. fue el <b>primer ejemplo de que las ideas ilustradas se podían llevar a la práctica</b>.</p>`
       ]},
 
-      { tipo: 'leccion', titulo: 'La guerra y el nacimiento de un país', min: 4, paginas: [
+      { tipo: 'leccion', titulo: 'La guerra y el nacimiento de un país', kael: 'Batallas, aliados, un tratado y una constitución. Renn lo llama «resistir con estilo».', min: 4, paginas: [
 `<h3>La guerra de independencia (1775-1783)</h3>
 <ul>
 <li><b>1775 · Lexington y Concord:</b> primeros combates. <b>George Washington</b> es nombrado jefe del ejército colono.</li>
@@ -371,7 +381,9 @@ const JUEGO = {
 
       { tipo: 'jefe', titulo: 'Jefe: El Recaudador de la Corona', min: 8,
         jefe: { nombre: 'El Recaudador de la Corona', sprite: 'ratero_kitsara', sala: 'tesoro',
-          entrada: '«Impuesto al té, impuesto al papel, impuesto a respirar…» Demuéstrale que sabes por qué las colonias dijeron basta.' },
+          entrada: '«Impuesto al té, impuesto al papel, impuesto a respirar…» Demuéstrale que sabes por qué las colonias dijeron basta.',
+          kael: 'Un zorro cobrando impuestos. Por fin un disfraz que le queda perfecto.',
+          burlas: ['¡Error! Eso te costará un impuesto extra.', 'Impuesto a la respuesta equivocada: cobrado.', 'La Corona agradece tu error. Y tus monedas.', 'Sin representación… y sin la respuesta correcta.'] },
         preguntas: [
           { q: '¿Dónde estaban las trece colonias británicas?',
             o: ['En el Caribe, entre las islas de Cuba y Jamaica',
@@ -464,9 +476,13 @@ const JUEGO = {
     tema: 'La Revolución Francesa',
     sala: 'grieta_caos',
     color: '#E0604A',
+    invitado: { who: 'karrgh', anim: 'idle', nombre: 'Karrgh, alfa de la tormenta', color: '#8FC0F0',
+      saludo: '¡AUUUU! ¡El pueblo despierta! ¡A la Bastilla!',
+      kael: 'Karrgh está emocionado. Traducción: en este mundo el pueblo francés se rebela contra su propio rey. Y sí, va a haber muchos gritos.',
+      victoria: '¡AUUUU! ¡Cayó el Antiguo Régimen! ¡Libertad, igualdad y aullidos!' },
     intro: 'Tercer mundo: la revolución que puso fin al Antiguo Régimen. Estamentos, la Bastilla, dos declaraciones de derechos y un jefe final: el mismísimo Antiguo Régimen.',
     etapas: [
-      { tipo: 'leccion', titulo: 'Francia antes de 1789: la sociedad estamental', min: 4, paginas: [
+      { tipo: 'leccion', titulo: 'Francia antes de 1789: la sociedad estamental', kael: 'Una pirámide donde los de arriba no pagaban y los de abajo pagaban todo. Karrgh ya está gruñendo.', min: 4, paginas: [
 `<h3>La pirámide de Francia</h3>
 <div class="piramide">
   <div class="p1"><b>Rey · Luis XVI</b><span>monarca absoluto</span></div>
@@ -488,7 +504,7 @@ const JUEGO = {
 <p><b>Lectura:</b> el Tercer Estado trabajaba y pagaba (era «todo»), pero no tenía poder político («nada»). Este panfleto se leyó muchísimo en 1789.</p>`
       ]},
 
-      { tipo: 'leccion', titulo: 'Las causas de la Revolución', min: 3, paginas: [
+      { tipo: 'leccion', titulo: 'Las causas de la Revolución', kael: 'Seis causas. Sí, seis. Las revoluciones nunca pasan por una sola cosa.', min: 3, paginas: [
 `<h3>Una revolución con muchas causas</h3>
 <table class="tabla">
 <tr><th>Tipo</th><th>Causa</th></tr>
@@ -502,7 +518,7 @@ const JUEGO = {
 <div class="dato">Para la prueba: si te preguntan una causa <b>económica</b> piensa en el pan y las cosechas; si es <b>ideológica</b>, en las ideas ilustradas.</div>`
       ]},
 
-      { tipo: 'leccion', titulo: '1789: el año que cambió todo', min: 5, paginas: [
+      { tipo: 'leccion', titulo: '1789: el año que cambió todo', kael: '1789 es el año más cargado de la historia de Francia. Aquí están las fechas estrella: lee con calma.', min: 5, paginas: [
 `<h3>Los Estados Generales (5 de mayo de 1789)</h3>
 <p>Para resolver la bancarrota, Luis XVI convocó a los <b>Estados Generales</b>: una asamblea con representantes de los tres estamentos que no se reunía desde 1614.</p>
 <p>Hubo un conflicto por <b>cómo votar</b>:</p>
@@ -528,7 +544,7 @@ const JUEGO = {
 <p>El lema de la revolución fue <b>«Libertad, Igualdad, Fraternidad»</b>.</p>`
       ]},
 
-      { tipo: 'leccion', titulo: 'De la monarquía constitucional a Napoleón', min: 4, paginas: [
+      { tipo: 'leccion', titulo: 'De la monarquía constitucional a Napoleón', kael: 'Monarquía, república, Terror, Napoleón… Francia cambió de gobierno más veces que yo de capa.', min: 4, paginas: [
 `<h3>Las etapas en orden</h3>
 <table class="tabla">
 <tr><th>Fecha</th><th>Etapa o hecho</th></tr>
@@ -550,7 +566,7 @@ const JUEGO = {
 <div class="dato">Cambio clave: Francia pasó en pocos años de <b>monarquía absoluta → monarquía constitucional → república</b>.</div>`
       ]},
 
-      { tipo: 'leccion', titulo: 'Las dos Declaraciones de derechos', min: 5, paginas: [
+      { tipo: 'leccion', titulo: 'Las dos Declaraciones de derechos', kael: '¿Derechos para todos o solo para algunos? Ojo con Olympe de Gouges: es de las favoritas de la prueba.', min: 5, paginas: [
 `<h3>Declaración de los Derechos del Hombre y del Ciudadano (26 de agosto de 1789)</h3>
 <table class="tabla">
 <tr><th>Artículo</th><th>Qué dice (resumen)</th><th>Idea</th></tr>
@@ -578,7 +594,7 @@ const JUEGO = {
 <div class="dato">Idea para la prueba: los derechos humanos se <b>construyeron históricamente</b>. Declarar un derecho no basta: hubo que luchar para que incluyera a todas las personas.</div>`
       ]},
 
-      { tipo: 'leccion', titulo: 'El legado: consecuencias hasta hoy', min: 4, paginas: [
+      { tipo: 'leccion', titulo: 'El legado: consecuencias hasta hoy', kael: 'Lo mejor para el final: mucho de lo que viste sigue vivo hoy, incluso en Chile.', min: 4, paginas: [
 `<h3>Consecuencias para los sistemas políticos actuales</h3>
 <table class="tabla">
 <tr><th>Consecuencia</th><th>Qué significa hoy</th></tr>
@@ -645,7 +661,9 @@ const JUEGO = {
 
       { tipo: 'jefe', titulo: 'Jefe final: El Antiguo Régimen', min: 10,
         jefe: { nombre: 'El Antiguo Régimen', sprite: 'vastago_pyrakkan_elite', sala: 'tumba_campeon',
-          entrada: '«Privilegios, estamentos, derecho divino… ¡nada cambiará!» Es el jefe final: usa todo lo que aprendiste.' },
+          entrada: '«Privilegios, estamentos, derecho divino… ¡nada cambiará!» Es el jefe final: usa todo lo que aprendiste.',
+          kael: 'Un sistema entero convertido en un bicho de fuego. Si lo piensas, tiene sentido: quemaba a todos menos a los privilegiados.',
+          burlas: ['¡Los privilegios siguen intactos!', 'El Tercer Estado sigue sin poder… gracias a ti.', '¿Eso es todo? La Bastilla sigue en pie.', '¡Que vuelva el voto por estamento! Dos contra uno, como siempre.'] },
         preguntas: [
           { q: '¿Qué grupos formaban el Tercer Estado en Francia?',
             o: ['Los obispos, los abades y los sacerdotes del reino',
@@ -733,4 +751,32 @@ const JUEGO = {
 </ul>`
   }
   ]
+};
+
+/* ══════════════════════════════════════════════════════════
+   VOZ (v2) — Kael narra. Biblia de voz:
+   - Tutea al jugador por su nick; nunca se burla de él.
+   - Lenguaje limpio: en vez de groserías, «¡El diabloh!» y «¡Qué huezaso!».
+   - El humor va en diálogos y reacciones, nunca dentro de una lección ni de una tabla.
+   - Bromea con que es un sprite y con los disfraces de los jefes.
+   ══════════════════════════════════════════════════════════ */
+JUEGO.voz = {
+  intro: [
+    ['kael', '¡Hey! Sí, tú, el que está mirando la pantalla. Bienvenido a Las Crónicas de la Razón.'],
+    ['kael', 'Soy Kael, asesino de las sombras… y desde hoy, profesor de Historia. ¡El diabloh! Nadie me preguntó si quería.'],
+    ['zayler', 'Y yo soy Zayler, Inquisidor del Alba. Vine a asegurarme de que Kael enseñe la historia como fue, sin inventar nada.'],
+    ['kael', 'El plan es simple: tres mundos. La Ilustración, la Independencia de Estados Unidos y la Revolución Francesa. Justo lo que entra en tu prueba.'],
+    ['kael', 'En cada mundo lees lecciones, juegas minijuegos y al final peleas contra un jefe. Los jefes se derrotan respondiendo bien, como en el examen.'],
+    ['zayler', 'Cada respuesta correcta es un golpe de mi martillo. Cada error… lo recibo yo. Así que lee con atención, por favor.'],
+    ['kael', 'Tranquilo, tiene armadura. Si llegas al final de los tres mundos, la prueba va a ser pan comido.'],
+    ['kael', 'Ahora sí, la pregunta importante: ¿quién juega esta vez?']
+  ],
+  regreso: ['¡Volviste! Sabía que no ibas a poder vivir sin mí.', '¡De vuelta a las andadas! ¿Quién se anima hoy?', 'Mira quién regresó. El Antiguo Régimen ya está temblando.'],
+  bien: ['¡Golpe directo!', 'Eso le dolió hasta en la corona.', 'Así se responde. Me caes bien.', 'Respuesta limpia. Ni yo lo habría hecho mejor. Bueno, sí, pero casi.', '¡Toma! Directo al libro de historia.', 'Correcta. Zayler está orgulloso, aunque no lo diga.'],
+  mal: ['¡El diabloh! Lee la explicación, que esa vuelve a aparecer.', '¡Qué huezaso! Tranquilo, se aprende fallando.', 'Uy. Anota esa para repasar.', 'Esa estaba difícil. Mira por qué y sigue.', 'Zayler recibió el golpe. Él aguanta; tú lee la explicación.'],
+  leccion: ['Lección guardada. Siguiente.', 'Esto va a salir en la prueba, créeme.', 'Leído y archivado. Sigamos.', 'Más sabio que hace cinco minutos. Bien.'],
+  perfecto: ['Sin un solo error. ¿Seguro que no eres un ilustrado disfrazado?', 'Perfecto. Hasta Montesquieu aplaudiría.', 'Impecable. Me estás dejando sin trabajo.'],
+  conErrores: ['Listo. Con algunos tropiezos, pero listo.', 'Terminado. Repasa los que fallaste y quedas impecable.', 'Hecho. Los errores son pistas de lo que hay que repasar.'],
+  derrota: ['Caíste, pero los errores de abajo son el mapa para ganar. Léelos y vuelve.', '¡Qué huezaso! Nada grave: repasa los errores y revancha.', 'Hasta yo pierdo a veces. Bueno, no, pero tú puedes reintentar.'],
+  diploma: 'Lo lograste. Tres mundos, tres jefes y un montón de historia en la cabeza. Bienvenido al equipo. Ahora a darlo todo en la prueba.'
 };

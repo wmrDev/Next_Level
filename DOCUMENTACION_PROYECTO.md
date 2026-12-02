@@ -383,7 +383,9 @@ A partir de 2026-12, las guías nuevas de colegio pueden seguir el método de `J
 - **Estructura:** 3 mundos (uno por tema y por sesión de ~30 min) con lecciones en «pergamino», minijuegos (`emparejar`, `ordenar`, `clasificar`) y un jefe por mundo (12 preguntas de alternativas, 4 vidas: se gana con ≥ 9/12). Apuntes por mundo, repaso de errores al final de cada batalla y diploma final.
 - **Jugadores:** perfiles «Gabrielzaurio» y «Dani777» (nick editable), con progreso y XP separados en `localStorage` (`historia-juego-u3:v1`).
 - **Arte:** solo arte propio del juego (sprites PixelLab de Zayler, Kael y enemigos; escenarios generados con IA por el usuario), copiado a `arte/` con `herramientas/preparar_arte.py`. Nada de paquetes de terceros que prohíban redistribuir, porque el repositorio es público. Sonido sintetizado con Web Audio.
-- **Lenguaje:** limpio. En la v2 (capa de humor de Kael) las groserías se reemplazan por expresiones como «El diabloh» o «El huezaso».
+- **Lenguaje:** limpio. Las groserías se reemplazan por expresiones como «¡El diabloh!» o «¡Qué huezaso!».
+- **v2 (capa de personalidad):** la portada siempre abre con una bienvenida de Kael y Zayler (8 líneas, se puede saltar) y termina preguntando «¿quién juega esta vez?». Cada mundo tiene un profesor invitado (Zayler, Renn, Karrgh) que lo presenta y celebra la victoria; cada lección abre con un comentario de Kael; los jefes «disfrazados» se burlan al fallar y Kael reacciona a cada respuesta. Los textos de voz viven en `JUEGO.voz` y en los campos `kael`, `invitado` y `burlas` de `contenido.js`.
+- **Escala de sprites:** los personajes de cuadro 96 px (Kael, Renn, Karrgh) miden ~60 px de silueta y los de 144 px (Zayler, enemigos) ~86 px; `juego.js` amplía los de 96 px ×1,43 (`PX`) para que todos se vean de la misma altura.
 - **Verificación de preguntas:** `node herramientas/verificar_preguntas.js` aplica las reglas de §8 (reparto, rachas y opción más larga). Investigación y fuentes en `INVESTIGACION.md`.
 
 ---
