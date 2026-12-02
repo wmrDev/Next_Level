@@ -1,9 +1,15 @@
-"""Copia el arte propio de JuegoTactico a la guía-juego de Historia y reporta cuadros por tira."""
+"""Copia el arte propio de JuegoTactico a shared/gaming/arte (común a todas las guías-juego)
+y reporta cuántos cuadros tiene cada tira (para la tabla FR de shared/gaming/motor.js).
+
+Solo arte propio (PixelLab y escenarios generados por el usuario): el repositorio es público
+y varios paquetes de terceros del juego prohíben redistribuir. Ver DOCUMENTACION_PROYECTO.md §6.9.
+Uso: python shared/gaming/herramientas/preparar_arte.py
+"""
 import os, shutil, json
 from PIL import Image
 
 JT = r"C:\Users\Walther\Desktop\Proyectos Claude\JuegoTactico\game\sprites"
-OUT = r"C:\Users\Walther\Desktop\Proyectos Claude\guias-estudio\historia\repaso-ilustracion-revoluciones\arte"
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte")
 
 PERSONAJES = {
     "zayler": ["idle", "victory", "cast", "jump", "walk_der",
@@ -13,10 +19,12 @@ PERSONAJES = {
     "karrgh": ["idle", "attack", "cast"],
     "merodeador_fenrik": ["idle", "attack", "hit", "death"],
     "ratero_kitsara": ["idle", "attack", "hit", "death"],
+    "arquero_kitsara": ["idle", "attack", "hit", "death"],
+    "vastago_pyrakkan": ["idle", "attack", "hit", "death"],
     "vastago_pyrakkan_elite": ["idle", "attack", "hit", "death"],
 }
-SALAS = ["mercader", "campamento_abandonado", "grieta_caos", "tesoro", "descanso", "tumba_campeon"]
-FONDOS = ["fondo_titulo_supervivencia"]
+SALAS = [f[:-4] for f in os.listdir(os.path.join(JT, "rogue", "salas")) if f.endswith(".jpg")]
+FONDOS = ["fondo_titulo_supervivencia", "fondo_titulo_roguelite"]
 ICONOS = [("cards", "vitalidad"), ("iconos_supervivencia", "orbes_del_alba"),
           ("cards", "tool_scroll_thunder"), ("iconos_supervivencia", "tajo_solar")]
 

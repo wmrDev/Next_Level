@@ -1,12 +1,24 @@
 /* ══════════════════════════════════════════════════════════
-   MOTOR DE LA GUÍA-JUEGO (sin bibliotecas)
-   Pantallas: inicio → mapa → mundo → etapa (lección, emparejar,
-   ordenar, clasificar, jefe). Progreso por jugador en localStorage.
+   MOTOR COMÚN DE LAS GUÍAS-JUEGO (sin bibliotecas)
+   Lo usan todas las guías con formato 'gaming' (DOCUMENTACION_PROYECTO.md §6.9).
+   Cada guía carga shared/gaming/motor.css, su propio contenido.js (objeto JUEGO)
+   y este archivo. Pantallas: inicio → mapa → mundo → etapa (leccion, emparejar,
+   ordenar, clasificar, rotular, circuito, jefe). Progreso por jugador en localStorage.
+
+   Campos de JUEGO que configuran el motor (todos opcionales salvo los marcados):
+     id*, titulo*, subtitulo*, jugadores*, mundos*, voz*, vidasJefe
+     guardado   clave de localStorage (por defecto 'juego:<id>:v1')
+     arte       ruta a shared/gaming/arte/ (por defecto '../../shared/gaming/arte/')
+     etiqueta   texto de la etiqueta de la portada
+     portada    { fondo, escena }: imagen de fondo y sala de la escena de bienvenida
+     diploma    título del diploma; «{nick}» se reemplaza por el nick del jugador
    ══════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   const D = JUEGO;
-  const KEY = 'historia-juego-u3:v1';
+  const KEY = D.guardado || `juego:${D.id}:v1`;
+  const ARTE = D.arte || '../../shared/gaming/arte/';
+  const PORTADA = Object.assign({ fondo: 'fondo_titulo_supervivencia.jpg', escena: 'descanso' }, D.portada || {});
   const app = document.getElementById('app');
   const L = 'ABCD';
 
@@ -85,6 +97,8 @@
     karrgh: { idle: 4, attack: 8, cast: 6 },
     merodeador_fenrik: { idle: 4, attack: 7, hit: 6, death: 8 },
     ratero_kitsara: { idle: 4, attack: 8, hit: 6, death: 8 },
+    arquero_kitsara: { idle: 4, attack: 8, hit: 6, death: 8 },
+    vastago_pyrakkan: { idle: 4, attack: 7, hit: 6, death: 8 },
     vastago_pyrakkan_elite: { idle: 4, attack: 8, hit: 6, death: 8 }
   };
   // Ancho de cuadro en pantalla. Los cuadros de 96 px (Kael, Renn, Karrgh) se amplían ×1,43
@@ -97,7 +111,7 @@
     const f = FR[who][name];
     el.dataset.who = who; el.dataset.anim = name;
     el.style.setProperty('--fw', (PX[who] || 144) + 'px');
-    el.style.backgroundImage = `url(arte/sprites/${who}_${name}.png)`;
+    el.style.backgroundImage = `url(${ARTE}sprites/${who}_${name}.png)`;
     el.style.setProperty('--f', f);
     el.style.setProperty('--dur', (opts.ms || f * (/idle/.test(name) ? 190 : 95)) + 'ms');
     el.style.setProperty('--it', opts.once ? '1' : 'infinite');
@@ -116,7 +130,7 @@
     $('.aviso-txt', a).textContent = txt;
     a.classList.add('ver');
     anim($('.spr', a), 'kael', accion, { once: true });
-    clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove('ver'), 4200);
+    clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove('ver'), 5700); // 4,2 s + 1,5 s pedidos por el usuario
   }
 
   /* ───────── Marco común ───────── */
@@ -127,7 +141,7 @@
       <div class="barra-titulo">${esc(D.titulo)}</div>
       ${extra}
       ${p ? `<button class="chip" data-ir="inicio" data-arg="saltar" title="Cambiar de jugador">🎮 ${esc(p.nick)}</button>
-      <span class="chip xp" title="Experiencia"><img src="arte/iconos/orbes_del_alba.png" alt="">${p.xp} XP</span>` : ''}
+      <span class="chip xp" title="Experiencia"><img src="${ARTE}iconos/orbes_del_alba.png" alt="">${p.xp} XP</span>` : ''}
       <button class="btn-chico" id="btn-mute" aria-pressed="${S.mute}" title="Sonido">${S.mute ? '🔇' : '🔊'}</button>
     </header>`;
   }
@@ -145,8 +159,8 @@
   const mundoAbierto = w => w === 0 || !!(P().jefes[D.mundos[w - 1].id] || {}).ganado;
   const hecho = (m, i) => !!P().hecho[m.id + ':' + i];
   const etapaAbierta = (m, i) => i === 0 || hecho(m, i - 1);
-  const ICONO = { leccion: '📜', emparejar: '🔗', ordenar: '⏳', clasificar: '🗂️', jefe: '⚔️' };
-  const TIPO = { leccion: 'Lección', emparejar: 'Emparejar', ordenar: 'Línea de tiempo', clasificar: 'Clasificar', jefe: 'Batalla' };
+  const ICONO = { leccion: '📜', emparejar: '🔗', ordenar: '⏳', clasificar: '🗂️', rotular: '🔬', circuito: '💡', jefe: '⚔️' };
+  const TIPO = { leccion: 'Lección', emparejar: 'Emparejar', ordenar: 'Línea de tiempo', clasificar: 'Clasificar', rotular: 'Rotular', circuito: 'Laboratorio', jefe: 'Batalla' };
 
   function completar(m, i, xp) {
     const k = m.id + ':' + i, nuevo = !P().hecho[k];
@@ -173,15 +187,15 @@
     const lineas = V.intro.slice();
     if (volvio) lineas.splice(0, 1, ['kael', rnd(V.regreso)]);
     pintar(`${barra()}
-      <section class="portada" style="background-image:linear-gradient(90deg,rgba(8,9,14,.94),rgba(8,9,14,.6) 60%,rgba(8,9,14,.2)),url(arte/fondo_titulo_supervivencia.jpg)">
+      <section class="portada" style="background-image:linear-gradient(90deg,rgba(8,9,14,.94),rgba(8,9,14,.6) 60%,rgba(8,9,14,.2)),url(${ARTE}${PORTADA.fondo})">
         <div class="portada-txt">
-          <p class="etiqueta">Historia · 8° básico · Repaso para la prueba</p>
+          <p class="etiqueta">${esc(D.etiqueta || 'Repaso para la prueba')}</p>
           <h1>${esc(D.titulo)}</h1>
           <p class="portada-sub">${esc(D.subtitulo)}</p>
           <p>3 mundos, 3 jefes y 3 sesiones de unos 30 minutos. Para vencer a cada jefe necesitas responder bien al menos 9 de 12 preguntas.</p>
         </div>
       </section>
-      <section class="escena" style="background-image:url(arte/salas/descanso.jpg)">
+      <section class="escena" style="background-image:url(${ARTE}salas/${PORTADA.escena}.jpg)">
         <div class="escena-par">
           <div class="who" id="w-kael"><div class="spr s125 ambient" id="s-kael"></div><span class="placa" style="--pc:#B68CF0">Kael</span></div>
           <div class="who" id="w-zayler"><div class="spr s125 flip ambient" id="s-zayler"></div><span class="placa" style="--pc:#E8C66A">Zayler</span></div>
@@ -241,7 +255,7 @@
       const abierto = mundoAbierto(w), n = m.etapas.length, k = m.etapas.filter((_, i) => hecho(m, i)).length;
       const j = P().jefes[m.id];
       return `<button class="mundo ${abierto ? '' : 'cerrado'}" ${abierto ? `data-ir="mundo" data-arg="${w}"` : 'disabled'} style="--mc:${m.color}">
-        <span class="mundo-img" style="background-image:url(arte/salas/${m.sala}.jpg)"></span>
+        <span class="mundo-img" style="background-image:url(${ARTE}salas/${m.sala}.jpg)"></span>
         <span class="mundo-num">Mundo ${w + 1}</span>
         <span class="mundo-nombre">${esc(m.nombre)}</span>
         <span class="mundo-tema">${esc(m.tema)}</span>
@@ -269,7 +283,7 @@
         <span class="etapa-ok">${ok ? '✓' : ab ? '▶' : ''}</span></button></li>`;
     }).join('');
     pintar(`${barra(`<button class="btn-chico" data-ir="mapa">🗺️ Mapa</button>`)}
-      <section class="escenario" style="background-image:url(arte/salas/${m.sala}.jpg)">
+      <section class="escenario" style="background-image:url(${ARTE}salas/${m.sala}.jpg)">
         <div class="escenario-rotulo" style="--mc:${m.color}">Mundo ${w + 1} · ${esc(m.nombre)}</div>
       </section>
       <div class="dialogo"><div class="spr s075 ambient" data-spr="kael idle"></div>
@@ -297,7 +311,7 @@
 
   function abrirEtapa(w, i) {
     const e = D.mundos[w].etapas[i];
-    ({ leccion, emparejar, ordenar, clasificar, jefe })[e.tipo](w, i, e);
+    ({ leccion, emparejar, ordenar, clasificar, rotular, circuito, jefe })[e.tipo](w, i, e);
   }
 
   function cabEtapa(w, i, e) {
@@ -422,11 +436,169 @@
     dib();
   }
 
+  /* ───────── Rotular un esquema ─────────
+     e.svg: dibujo (viewBox libre); e.marcas: [{ x, y, lx?, ly?, nombre, info }] en coordenadas del
+     viewBox. (x, y) es el punto de la estructura; si se da (lx, ly), el número va ahí con una línea
+     guía hasta el punto, para no tapar estructuras pequeñas. El jugador toca la marca que se pide. */
+  function rotular(w, i, e) {
+    const orden = mezclar(e.marcas.map((_, k) => k)); let paso = 0, err = 0;
+    pintar(`${cabEtapa(w, i, e)}<p class="guia">${esc(e.instrucciones)}</p>
+      <div class="rotular">
+        <div class="rot-panel"><p class="contador"></p><p class="rot-pide" aria-live="polite"></p>
+          <div class="rot-botones">${e.marcas.map((m, k) => `<button class="ficha rot-b" data-k="${k}" aria-label="Marca ${k + 1}">${k + 1}</button>`).join('')}</div>
+          <p class="estado" aria-live="polite"></p></div>
+        <div class="esquema">${e.svg}</div></div><div id="fin"></div>`);
+    const svg = $('.esquema svg'), NS = 'http://www.w3.org/2000/svg';
+    e.marcas.forEach((m, k) => {
+      const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'marca'); g.dataset.k = k;
+      const lx = m.lx ?? m.x, ly = m.ly ?? m.y, guia = (lx !== m.x || ly !== m.y);
+      g.innerHTML = (guia ? `<line x1="${m.x}" y1="${m.y}" x2="${lx}" y2="${ly}" class="guia-l"/><circle cx="${m.x}" cy="${m.y}" r="3.5" class="punto"/>` : '') +
+        `<circle cx="${lx}" cy="${ly}" r="13" class="num"/><text x="${lx}" y="${ly + 5}" text-anchor="middle">${k + 1}</text>`;
+      g.addEventListener('click', () => elegir(k)); svg.appendChild(g);
+    });
+    const pedir = () => {
+      $('.contador').textContent = `${paso + 1} / ${e.marcas.length}`;
+      $('.rot-pide').innerHTML = `Toca: <b>${esc(e.marcas[orden[paso]].nombre)}</b>`;
+    };
+    const elegir = k => {
+      if (paso >= orden.length) return;
+      const meta = orden[paso], g = $(`.marca[data-k="${k}"]`, svg), b = $(`.rot-b[data-k="${k}"]`);
+      if (k === meta) {
+        SFX.ok(); g.classList.add('ok'); b.classList.add('ok'); b.disabled = true;
+        $('.estado').innerHTML = `✓ <b>${esc(e.marcas[k].nombre)}:</b> ${esc(e.marcas[k].info)}`;
+        paso++;
+        if (paso < orden.length) pedir();
+        else {
+          $('.rot-pide').textContent = '¡Esquema completo!';
+          $('#fin').innerHTML = cierre(w, i, Math.max(10, 30 - err * 3), err ? `Completado con ${err} error(es).` : '¡Todas las estructuras a la primera!');
+          enlazarSig(w, i); say(rnd(err ? V.conErrores : V.perfecto), 'attack');
+        }
+      } else if (!b.disabled) {
+        SFX.mal(); err++; g.classList.add('mal'); setTimeout(() => g.classList.remove('mal'), 500);
+        $('.estado').textContent = `✗ Esa es la marca ${k + 1}. Busca otra vez.`;
+      }
+    };
+    $$('.rot-b').forEach(b => b.onclick = () => elegir(+b.dataset.k));
+    pedir();
+  }
+
+  /* ───────── Laboratorio de circuito ─────────
+     Simulador de serie / paralelo con ampolletas iguales (e.voltaje, e.resistencia por ampolleta).
+     e.misiones: [{ texto, cumple(st), explica }]; st = { modo, n, cerrado, fundida, I, R, brillo }.
+     Se completa al cumplir todas las misiones. */
+  function circuito(w, i, e) {
+    const V0 = e.voltaje || 12, r = e.resistencia || 6;
+    const st = { modo: 'serie', n: 1, cerrado: false, fundida: -1 };
+    const hechas = e.misiones.map(() => false);
+    const num = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
+    const calcular = () => {
+      const fun = st.fundida >= 0 && st.fundida < st.n;
+      let I = 0, R = 0, brillo = Array(st.n).fill(0), Ib = Array(st.n).fill(0);
+      if (st.modo === 'serie') {
+        R = st.n * r;
+        if (st.cerrado && !fun) { I = V0 / R; brillo = brillo.map(() => (I * I * r) / (V0 * V0 / r)); Ib = Ib.map(() => I); }
+      } else {
+        const sanas = [...Array(st.n).keys()].filter(k => k !== st.fundida);
+        R = sanas.length ? r / sanas.length : Infinity;
+        if (st.cerrado) sanas.forEach(k => { Ib[k] = V0 / r; brillo[k] = 1; });
+        I = Ib.reduce((a, b) => a + b, 0);
+      }
+      return Object.assign(st, { I, R, brillo, Ib });
+    };
+    const dibujo = () => {
+      const xs = [210, 285, 360].slice(0, st.n);
+      const flujo = st.I > 0 ? 'flujo' : '';
+      const sw = st.cerrado ? `<line x1="110" y1="40" x2="160" y2="40" class="cable ${flujo}"/>` : `<line x1="110" y1="40" x2="152" y2="16" class="cable"/>`;
+      const foco = (x, y, k) => {
+        const b = st.brillo[k], f = k === st.fundida;
+        return `<g class="foco${f ? ' fundida' : ''}" data-k="${k}" role="button" tabindex="0" aria-label="Ampolleta ${k + 1}${f ? ' (fundida)' : ''}">
+          <circle cx="${x}" cy="${y}" r="${12 + 22 * b}" class="halo" style="opacity:${0.55 * b}"/>
+          <circle cx="${x}" cy="${y}" r="15" class="vidrio" style="fill:rgba(255,214,90,${0.12 + 0.88 * b})"/>
+          ${f ? `<path d="M${x - 8} ${y - 8}l16 16M${x + 8} ${y - 8}l-16 16" class="x"/>` : `<path d="M${x - 6} ${y + 3}q6 -10 12 0" class="filamento"/>`}
+          <text x="${x + 24}" y="${y - 20}" text-anchor="middle" class="rot num-foco">${k + 1}</text></g>`;
+      };
+      let cables = '', focos = '';
+      if (st.modo === 'serie') {
+        let x0 = 160;
+        xs.forEach((x, k) => { cables += `<line x1="${x0}" y1="40" x2="${x - 15}" y2="40" class="cable ${flujo}"/>`; focos += foco(x, 40, k); x0 = x + 15; });
+        cables += `<line x1="${x0}" y1="40" x2="400" y2="40" class="cable ${flujo}"/><line x1="400" y1="40" x2="400" y2="180" class="cable ${flujo}"/>`;
+      } else {
+        const xu = xs[xs.length - 1];
+        cables += `<line x1="160" y1="40" x2="${xu}" y2="40" class="cable ${flujo}"/>`;
+        xs.forEach((x, k) => {
+          const on = st.Ib[k] > 0 ? 'flujo' : '';
+          cables += `<line x1="${x}" y1="40" x2="${x}" y2="95" class="cable ${on}"/><line x1="${x}" y1="125" x2="${x}" y2="180" class="cable ${on}"/>`;
+          focos += foco(x, 110, k);
+        });
+        cables += `<line x1="${xu}" y1="180" x2="400" y2="180" class="cable ${flujo}"/>`;
+      }
+      return `<svg viewBox="0 0 420 220" class="circ-svg" aria-label="Esquema del circuito">
+        <line x1="40" y1="40" x2="110" y2="40" class="cable ${flujo}"/>${sw}
+        <circle cx="110" cy="40" r="4" class="borne"/><circle cx="160" cy="40" r="4" class="borne"/>
+        <text x="135" y="66" text-anchor="middle" class="rot">interruptor ${st.cerrado ? 'cerrado' : 'abierto'}</text>
+        ${cables}
+        <line x1="40" y1="180" x2="400" y2="180" class="cable ${flujo}"/>
+        <line x1="40" y1="40" x2="40" y2="92" class="cable ${flujo}"/><line x1="40" y1="128" x2="40" y2="180" class="cable ${flujo}"/>
+        <line x1="22" y1="94" x2="58" y2="94" class="pila-mas"/><line x1="30" y1="104" x2="50" y2="104" class="pila-menos"/>
+        <line x1="22" y1="116" x2="58" y2="116" class="pila-mas"/><line x1="30" y1="126" x2="50" y2="126" class="pila-menos"/>
+        <text x="70" y="114" class="rot">${V0} V</text>${focos}</svg>`;
+    };
+    const lectura = () => {
+      const fun = st.fundida >= 0;
+      const Rt = isFinite(st.R) ? num(st.R) + ' Ω' : '—';
+      let calc;
+      if (!st.cerrado) calc = 'Interruptor abierto: el circuito está <b>abierto</b> y no circula corriente (I = 0 A).';
+      else if (st.I === 0) calc = 'Hay una ampolleta fundida en un circuito <b>en serie</b>: el camino se cortó y no circula corriente (I = 0 A).';
+      else if (st.modo === 'serie') calc = `Serie: R total = ${st.n} × ${r} Ω = ${num(st.R)} Ω → I = V ÷ R = ${V0} ÷ ${num(st.R)} = <b>${num(st.I)} A</b>. Cada ampolleta recibe ${num(V0 / st.n)} V.`;
+      else calc = `Paralelo: cada rama recibe los ${V0} V completos → I por ampolleta = ${V0} ÷ ${r} = ${num(V0 / r)} A; I total = <b>${num(st.I)} A</b>.${fun ? ' La rama fundida no conduce, pero las otras siguen encendidas.' : ''}`;
+      const P = V0 * st.I;
+      return `<div class="circ-datos"><span>Voltaje <b>${V0} V</b></span><span>Resistencia total <b>${Rt}</b></span><span>Corriente <b>${num(st.I)} A</b></span><span>Potencia total <b>${num(P)} W</b></span></div><p class="circ-calc">${calc}</p>`;
+    };
+    pintar(`${cabEtapa(w, i, e)}<p class="guia">${esc(e.instrucciones)}</p>
+      <div class="circuito">
+        <div class="circ-mesa"><div class="circ-dib"></div><div class="circ-lect" aria-live="polite"></div>
+          <div class="circ-ctrl">
+            <div class="seg" role="group" aria-label="Tipo de circuito"><button class="btn-chico" data-modo="serie">Serie</button><button class="btn-chico" data-modo="paralelo">Paralelo</button></div>
+            <div class="seg" role="group" aria-label="Ampolletas"><button class="btn-chico" id="menos" aria-label="Quitar ampolleta">−</button><span class="cuenta"></span><button class="btn-chico" id="mas" aria-label="Agregar ampolleta">+</button></div>
+            <button class="btn-chico" id="inter"></button>
+          </div>
+          <p class="guia chica">Toca una ampolleta para fundirla o repararla.</p>
+        </div>
+        <div class="circ-misiones"><h3>Misiones</h3><ol>${e.misiones.map((m, k) => `<li data-k="${k}"><span class="chk">☐</span><span>${esc(m.texto)}<small class="explica" hidden>${esc(m.explica)}</small></span></li>`).join('')}</ol></div>
+      </div><div id="fin"></div>`);
+    const act = () => {
+      calcular();
+      $('.circ-dib').innerHTML = dibujo(); $('.circ-lect').innerHTML = lectura();
+      $$('[data-modo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === st.modo));
+      $('.cuenta').textContent = `${st.n} ampolleta${st.n > 1 ? 's' : ''}`;
+      $('#menos').disabled = st.n <= 1; $('#mas').disabled = st.n >= 3;
+      $('#inter').textContent = st.cerrado ? '🔌 Abrir interruptor' : '🔌 Cerrar interruptor';
+      $$('.foco').forEach(f => {
+        const t = () => { const k = +f.dataset.k; st.fundida = st.fundida === k ? -1 : k; SFX.golpe(); act(); };
+        f.onclick = t; f.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); t(); } };
+      });
+      e.misiones.forEach((m, k) => {
+        if (hechas[k] || !m.cumple(st)) return;
+        hechas[k] = true; SFX.ok();
+        const li = $(`.circ-misiones li[data-k="${k}"]`); li.classList.add('ok'); $('.chk', li).textContent = '☑'; $('.explica', li).hidden = false;
+        say(m.explica.length > 120 ? '¡Misión cumplida! Lee la explicación.' : m.explica, 'attack');
+      });
+      if (hechas.every(Boolean) && !$('#fin').innerHTML) {
+        $('#fin').innerHTML = cierre(w, i, 40, '¡Todas las misiones del laboratorio cumplidas!'); enlazarSig(w, i);
+      }
+    };
+    $$('[data-modo]').forEach(b => b.onclick = () => { SFX.clic(); st.modo = b.dataset.modo; act(); });
+    $('#menos').onclick = () => { SFX.clic(); st.n--; if (st.fundida >= st.n) st.fundida = -1; act(); };
+    $('#mas').onclick = () => { SFX.clic(); st.n++; act(); };
+    $('#inter').onclick = () => { SFX.clic(); st.cerrado = !st.cerrado; act(); };
+    act();
+  }
+
   /* ───────── Jefe ───────── */
   function jefe(w, i, e) {
     const m = D.mundos[w], J = e.jefe, Q = e.preguntas, VID = D.vidasJefe;
     pintar(`${cabEtapa(w, i, e)}
-      <section class="arena" style="background-image:url(arte/salas/${J.sala}.jpg)">
+      <section class="arena" style="background-image:url(${ARTE}salas/${J.sala}.jpg)">
         <div class="arena-luchador"><div class="spr s125" data-spr="zayler idle_der"></div></div>
         <div class="arena-luchador jefe-lado"><div class="spr s125 flip" data-spr="${J.sprite} idle"></div></div>
       </section>
@@ -445,7 +617,7 @@
     const m = D.mundos[w], J = e.jefe, Q = e.preguntas, VID = D.vidasJefe;
     let q = 0, vidas = VID, bien = 0; const fallos = [];
     pintar(`${cabEtapa(w, i, e)}
-      <section class="arena" style="background-image:url(arte/salas/${J.sala}.jpg)">
+      <section class="arena" style="background-image:url(${ARTE}salas/${J.sala}.jpg)">
         <div class="hud">
           <div class="hud-lado"><span class="hud-nombre">${esc(P().nick)}</span><span class="vidas" aria-label="Vidas"></span></div>
           <div class="hud-lado der"><span class="hud-nombre">${esc(J.nombre)}</span><span class="hp"><span></span></span></div>
@@ -454,12 +626,12 @@
         <div class="arena-luchador jefe-lado"><p class="globo" hidden></p><div class="spr s125 flip" id="villano"></div></div>
       </section>
       <div class="pregunta" aria-live="polite"></div>`);
-    const globo = (txt) => { const g = $('.globo'); if (!g) return; g.textContent = txt; g.hidden = false; clearTimeout(globo.t); globo.t = setTimeout(() => { const x = $('.globo'); if (x) x.hidden = true; }, 3200); };
+    const globo = (txt) => { const g = $('.globo'); if (!g) return; g.textContent = txt; g.hidden = false; clearTimeout(globo.t); globo.t = setTimeout(() => { const x = $('.globo'); if (x) x.hidden = true; }, 4700); }; // 3,2 s + 1,5 s
     const heroe = $('#heroe'), villano = $('#villano');
     anim(heroe, 'zayler', 'idle_der'); anim(villano, J.sprite, 'idle');
     const hud = () => {
       if (!$('.vidas')) return; // la pantalla ya cambió
-      $('.vidas').innerHTML = Array.from({ length: VID }, (_, k) => `<img src="arte/iconos/vitalidad.png" alt="" class="${k < vidas ? '' : 'perdida'}">`).join('') + `<span class="sr">${vidas} de ${VID}</span>`;
+      $('.vidas').innerHTML = Array.from({ length: VID }, (_, k) => `<img src="${ARTE}iconos/vitalidad.png" alt="" class="${k < vidas ? '' : 'perdida'}">`).join('') + `<span class="sr">${vidas} de ${VID}</span>`;
       $('.hp span').style.width = `${Math.round((Q.length - bien) / Q.length * 100)}%`;
     };
     const mostrar = () => {
@@ -503,7 +675,7 @@
         txt = `<h3>🏆 ¡${esc(J.nombre)} derrotado!</h3><p class="res-xp">+${g} XP</p><p>${bien} de ${Q.length} correctas (${pct} %).</p>
           <div class="dialogo invitado"><div class="burbuja der"><b style="color:${inv.color}">${esc(inv.nombre)}</b><p>${esc(inv.victoria)}</p></div>
           <div class="spr s075 flip" id="inv-fin"></div></div>`;
-        say(w === D.mundos.length - 1 ? `¡El Antiguo Régimen cayó! Bien jugado, ${P().nick}.` : `¡Jefe derrotado, ${P().nick}! El mundo ${w + 2} está abierto.`, 'attack');
+        say(w === D.mundos.length - 1 ? `¡${J.nombre} cayó! Bien jugado, ${P().nick}.` : `¡Jefe derrotado, ${P().nick}! El mundo ${w + 2} está abierto.`, 'attack');
       } else {
         SFX.derrota(); anim(heroe, 'zayler', 'death_der', { once: true, hold: true }); anim(villano, J.sprite, 'attack', { once: true });
         P().xp += bien * 5; guardar();
@@ -518,7 +690,7 @@
       const o = $('#otra'); if (o) o.onclick = () => { SFX.nivel(); batalla(w, i, e); };
       $('#ap').onclick = () => apuntes(m);
       const fi = $('#inv-fin'); if (fi) anim(fi, m.invitado.who, m.invitado.who === 'zayler' ? 'victory' : 'attack', { once: true });
-      const vx = $('.barra .xp'); if (vx) vx.innerHTML = `<img src="arte/iconos/orbes_del_alba.png" alt="">${P().xp} XP`;
+      const vx = $('.barra .xp'); if (vx) vx.innerHTML = `<img src="${ARTE}iconos/orbes_del_alba.png" alt="">${P().xp} XP`;
     };
     mostrar();
   }
@@ -531,7 +703,7 @@
       <section class="diploma">
         <div class="diploma-heroes"><div class="spr s1" data-spr="renn idle"></div><div class="spr s1" data-spr="zayler victory"></div><div class="spr s1 flip" data-spr="kael idle"></div><div class="spr s1 flip" data-spr="karrgh idle"></div></div>
         <p class="etiqueta">Diploma</p>
-        <h2>${esc(p.nick)} derrotó al Antiguo Régimen</h2>
+        <h2>${esc((D.diploma || '{nick} completó la aventura').replace('{nick}', p.nick))}</h2>
         <p>Completaste los tres mundos de ${esc(D.titulo)} con ${p.xp} XP.</p>
         <div class="dialogo"><div class="burbuja"><b>Kael</b><p>${esc(V.diploma)}</p></div></div>
         <table class="tabla"><tr><th>Mundo</th><th>Tema</th><th>Mejor batalla</th></tr>${filas}</table>

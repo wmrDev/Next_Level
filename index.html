@@ -273,11 +273,11 @@ body{
 .g-card::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,19,.15) 0%,rgba(14,16,19,.55) 45%,rgba(14,16,19,.96) 100%);}
 .g-sprite{
   /* Esquina superior derecha, mirando a la izquierda (la tira mira a la derecha: se refleja). */
-  position:absolute;right:8px;top:4px;width:100px;height:100px;transform:scaleX(-1);
-  background-repeat:no-repeat;background-size:calc(100px * var(--f)) 100%;image-rendering:pixelated;
+  position:absolute;right:8px;top:4px;width:calc(100px * var(--e,1));height:calc(100px * var(--e,1));transform:scaleX(-1);
+  background-repeat:no-repeat;background-size:calc(100px * var(--e,1) * var(--f)) 100%;image-rendering:pixelated;
   animation:gSpr .8s steps(var(--f),jump-none) infinite;filter:drop-shadow(0 0 6px rgba(255,240,210,.35));
 }
-@keyframes gSpr{to{background-position:calc(-100px * (var(--f) - 1)) 0;}}
+@keyframes gSpr{to{background-position:calc(-100px * var(--e,1) * (var(--f) - 1)) 0;}}
 .g-info{padding:16px 18px;display:flex;flex-direction:column;gap:5px;width:100%;}
 .g-materia{
   align-self:flex-start;font-size:11px;font-weight:800;color:var(--cat-color);
@@ -333,9 +333,9 @@ body{
   .gaming{padding:0 16px;}
   .gaming-grid{grid-template-columns:1fr;}
   .g-card{min-height:280px;}
-  .g-sprite{width:84px;height:84px;background-size:calc(84px * var(--f)) 100%;animation-name:gSprS;}
+  .g-sprite{width:calc(84px * var(--e,1));height:calc(84px * var(--e,1));background-size:calc(84px * var(--e,1) * var(--f)) 100%;animation-name:gSprS;}
 }
-@keyframes gSprS{to{background-position:calc(-84px * (var(--f) - 1)) 0;}}
+@keyframes gSprS{to{background-position:calc(-84px * var(--e,1) * (var(--f) - 1)) 0;}}
 @media(max-width:340px){
   .hero h1{font-size:24px;}
   .cat-card{padding:18px 15px 16px;}
@@ -377,7 +377,7 @@ body{
   Material educativo de uso personal · Actualizado periódicamente
 </div>
 
-<script src="shared/guides-manifest.js?v=6"></script>
+<script src="shared/guides-manifest.js?v=8"></script>
 <script>
 /* Landing data-driven — ver PROPUESTA_REDISENO.md Parte 4.
    Agregar una materia o guía nueva no requiere tocar este HTML:
@@ -432,7 +432,7 @@ function renderGaming(){
   document.getElementById('gamingGrid').innerHTML = juegos.map(g=>{
     const s = SUBJECTS.find(x=>x.key===g.subject) || {name:g.subject,color:'var(--ink-mid)'};
     const prog = getProgress(g.id);
-    const spr = g.sprite ? `<span class="g-sprite" aria-hidden="true" style="--f:${g.sprite.cuadros};background-image:url('${g.sprite.src}')"></span>` : '';
+    const spr = g.sprite ? `<span class="g-sprite" aria-hidden="true" style="--f:${g.sprite.cuadros};--e:${g.sprite.escala||1};background-image:url('${g.sprite.src}')"></span>` : '';
     return `
     <a class="g-card" href="${g.file}" style="--cat-color:${s.color}">
       <span class="g-fondo" aria-hidden="true" style="background-image:url('${g.portada||''}')"></span>

@@ -11,6 +11,7 @@ Repositorio: https://github.com/wmrDev/Next_Level · Sitio: https://wmrdev.githu
 - Dos portales: colegio (`index.html` + `shared/guides-manifest.js`) y universidad (`universidad/index.html` + `shared/universidad-manifest.js`).
 - Guía nueva = carpeta con `index.html` + `data.js` y su entrada en el manifest del portal (subir su `?v=N`).
 - Si cambia `shared/engine.css` o `engine.js`, subir su `?v=N` en todos los `index.html` de guías.
+- Guías-juego (sección «Guías Gaming», `formato: 'gaming'` en el manifest): carpeta con `index.html` + `contenido.js` + `INVESTIGACION.md`, sobre el motor de `shared/gaming/` (§6.9). Si cambia `shared/gaming/motor.js` o `motor.css`, subir su `?v=N` en todas las guías-juego. Lenguaje limpio, Kael narra, solo arte propio.
 - Verificar en el navegador con un servidor local (`python -m http.server`), no con `file://`.
 - No incluir en commits las capturas de pantalla sueltas de la raíz.
 

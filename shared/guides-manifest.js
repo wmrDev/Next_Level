@@ -11,7 +11,8 @@
    Campo `formato: 'gaming'` (opcional): guía-juego narrada (ver
    DOCUMENTACION_PROYECTO.md §6.9). Se muestra solo en la sección
    «Guías Gaming» del landing, con `temas`, `sesiones`, `portada`
-   (imagen de fondo) y `sprite` ({src, cuadros}: tira animada).
+   (imagen de fondo) y `sprite` ({src, cuadros, escala?}: tira animada;
+   `escala` iguala la altura aparente: ~0.88 para las tiras de cuadro 96 px).
 
    Campo `track`:
    - 'unidad'   → guía alineada a una unidad oficial del Programa
@@ -114,8 +115,23 @@ const GUIDES_MANIFEST = [
     formato: 'gaming',
     temas: 'Ilustración · Independencia de EE.UU. · Revolución Francesa',
     sesiones: 3,
-    portada: 'historia/repaso-ilustracion-revoluciones/arte/salas/grieta_caos.jpg',
-    sprite: { src: 'historia/repaso-ilustracion-revoluciones/arte/sprites/zayler_idle_der.png', cuadros: 4 }
+    portada: 'shared/gaming/arte/salas/grieta_caos.jpg',
+    sprite: { src: 'shared/gaming/arte/sprites/zayler_idle_der.png', cuadros: 4 }
+  },
+  {
+    id: 'ciencias-repaso-juego',
+    subject: 'ciencias',
+    title: 'El Reino de lo Invisible',
+    genre: null,
+    track: 'unidad',
+    unit: 'Repaso · Prueba de Ciencias',
+    file: 'ciencias/repaso-celula-circuitos-materia/index.html',
+    minutes: 90,
+    formato: 'gaming',
+    temas: 'Célula · Circuito eléctrico · Materia y modelos atómicos',
+    sesiones: 3,
+    portada: 'shared/gaming/arte/salas/altar_olvidado.jpg',
+    sprite: { src: 'shared/gaming/arte/sprites/karrgh_idle.png', cuadros: 4, escala: 0.88 }
   },
   {
     id: 'ciencias-g1-cargas-electricas',

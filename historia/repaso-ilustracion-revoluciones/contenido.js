@@ -17,6 +17,10 @@ const JUEGO = {
     { id: 'p2', nick: 'Dani777' }
   ],
   vidasJefe: 4,
+  guardado: 'historia-juego-u3:v1',   // clave original: conserva el progreso ya guardado
+  etiqueta: 'Historia · 8° básico · Repaso para la prueba',
+  portada: { fondo: 'fondo_titulo_supervivencia.jpg', escena: 'descanso' },
+  diploma: '{nick} derrotó al Antiguo Régimen',
 
   mundos: [
   /* ═════════════════════════ MUNDO 1 ═════════════════════════ */

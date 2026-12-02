@@ -1,8 +1,11 @@
 // Verifica las reglas de §8 (DOCUMENTACION_PROYECTO.md) sobre las preguntas de contenido.js:
 // reparto A/B/C/D, rachas de 3 letras iguales y que la correcta no sea (ni empate como) la más larga.
-// Uso: node herramientas/verificar_preguntas.js
+// Uso: node shared/gaming/herramientas/verificar_preguntas.js <carpeta de la guía>
+//   ej.: node shared/gaming/herramientas/verificar_preguntas.js historia/repaso-ilustracion-revoluciones
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const src = fs.readFileSync(path.join(__dirname, '..', 'contenido.js'), 'utf8');
+const dir = process.argv[2];
+if (!dir) { console.log('Indica la carpeta de la guía (la que tiene contenido.js).'); process.exit(2); }
+const src = fs.readFileSync(path.join(dir, 'contenido.js'), 'utf8');
 const ctx = {}; vm.createContext(ctx); vm.runInContext(src + '\nthis.JUEGO = JUEGO;', ctx);
 const L = 'ABCD', seq = [], cuenta = { A: 0, B: 0, C: 0, D: 0 }; let fallas = 0;
 for (const m of ctx.JUEGO.mundos) for (const e of m.etapas) if (e.tipo === 'jefe') {
