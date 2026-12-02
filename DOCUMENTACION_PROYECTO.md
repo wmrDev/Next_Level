@@ -390,6 +390,7 @@ A partir de 2026-12, las guías nuevas de colegio pueden seguir el método de `J
 - **Lenguaje:** limpio. Las groserías se reemplazan por expresiones como «¡El diabloh!» o «¡Qué huezaso!».
 - **v2 (capa de personalidad):** la portada siempre abre con una bienvenida de Kael y Zayler (8 líneas, se puede saltar) y termina preguntando «¿quién juega esta vez?». Cada mundo tiene un profesor invitado (Zayler, Renn, Karrgh) que lo presenta y celebra la victoria; cada lección abre con un comentario de Kael; los jefes «disfrazados» se burlan al fallar y Kael reacciona a cada respuesta. Los textos de voz viven en `JUEGO.voz` y en los campos `kael`, `invitado` y `burlas` de `contenido.js`.
 - **Escala de sprites:** los personajes de cuadro 96 px (Kael, Renn, Karrgh) miden ~60 px de silueta y los de 144 px (Zayler, enemigos) ~86 px; `juego.js` amplía los de 96 px ×1,43 (`PX`) para que todos se vean de la misma altura.
+- **Arte futuro:** `shared/gaming/CATALOGO_PIXELLAB.md` propone qué generar con PixelLab (íconos de estudio, animaciones nuevas del elenco, retratos, personajes educativos y jefes por asignatura), con costos y orden recomendado. Nada está generado todavía.
 - **Verificación de preguntas:** `node shared/gaming/herramientas/verificar_preguntas.js <carpeta de la guía>` aplica las reglas de §8 (reparto, rachas y opción más larga). Investigación y fuentes en el `INVESTIGACION.md` de cada guía.
 
 ---
