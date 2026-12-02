@@ -259,7 +259,7 @@ body{
 .gaming-sub{color:var(--ink-mid);font-size:14px;}
 .gaming-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;}
 .g-card{
-  position:relative;display:flex;align-items:flex-end;min-height:220px;border-radius:var(--radius-lg);
+  position:relative;display:flex;align-items:flex-end;min-height:260px;border-radius:var(--radius-lg);
   overflow:hidden;text-decoration:none;color:var(--ink);isolation:isolate;
   border:1px solid transparent;
   background:linear-gradient(var(--surface),var(--surface)) padding-box,
@@ -272,11 +272,12 @@ body{
 .g-card:hover .g-fondo{transform:scale(1.05);}
 .g-card::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,16,19,.15) 0%,rgba(14,16,19,.55) 45%,rgba(14,16,19,.96) 100%);}
 .g-sprite{
-  position:absolute;right:10px;bottom:62px;width:115px;height:115px;
-  background-repeat:no-repeat;background-size:calc(115px * var(--f)) 100%;image-rendering:pixelated;
+  /* Esquina superior derecha, mirando a la izquierda (la tira mira a la derecha: se refleja). */
+  position:absolute;right:8px;top:4px;width:100px;height:100px;transform:scaleX(-1);
+  background-repeat:no-repeat;background-size:calc(100px * var(--f)) 100%;image-rendering:pixelated;
   animation:gSpr .8s steps(var(--f),jump-none) infinite;filter:drop-shadow(0 0 6px rgba(255,240,210,.35));
 }
-@keyframes gSpr{to{background-position:calc(-115px * (var(--f) - 1)) 0;}}
+@keyframes gSpr{to{background-position:calc(-100px * (var(--f) - 1)) 0;}}
 .g-info{padding:16px 18px;display:flex;flex-direction:column;gap:5px;width:100%;}
 .g-materia{
   align-self:flex-start;font-size:11px;font-weight:800;color:var(--cat-color);
@@ -332,7 +333,7 @@ body{
   .gaming{padding:0 16px;}
   .gaming-grid{grid-template-columns:1fr;}
   .g-card{min-height:280px;}
-  .g-sprite{top:4px;bottom:auto;right:6px;width:84px;height:84px;background-size:calc(84px * var(--f)) 100%;animation-name:gSprS;}
+  .g-sprite{width:84px;height:84px;background-size:calc(84px * var(--f)) 100%;animation-name:gSprS;}
 }
 @keyframes gSprS{to{background-position:calc(-84px * (var(--f) - 1)) 0;}}
 @media(max-width:340px){
